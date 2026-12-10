@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CampusOS — User Guide &amp; System Flow Diagrams</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 11mm 12mm 11mm 12mm;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      font-size: 9.2pt;
+      line-height: 1.42;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page {
+      page-break-after: always;
+      break-after: page;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 271mm;
+      max-height: 273mm;
+    }
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .page-body {
+      flex: 1;
+    }
+    .cover-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: 11px;
+      padding: 18px 22px;
+      margin-bottom: 10px;
+    }
+    .eyebrow {
+      font-size: 7.2pt;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 5px;
+    }
+    .cover-banner h1 {
+      font-size: 19.5pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 5px;
+    }
+    .cover-banner p {
+      font-size: 9pt;
+      color: #cbd5e1;
+      max-width: 95%;
+    }
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 7px;
+      padding: 7px 9px;
+    }
+    .stat-val {
+      font-size: 12pt;
+      font-weight: 800;
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .stat-lbl {
+      font-size: 7.2pt;
+      color: #cbd5e1;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 6px;
+      margin-bottom: 11px;
+    }
+    .page-header h2 {
+      font-size: 13pt;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.015em;
+    }
+    .page-num {
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #64748b;
+      white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    h3 {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .section-label {
+      font-size: 7.2pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #2563eb;
+      margin-bottom: 3px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      break-inside: avoid;
+    }
+    .card-soft {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      break-inside: avoid;
+    }
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 9px;
+      break-inside: avoid;
+    }
+    .diagram-title {
+      font-size: 8.3pt;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .diagram-caption {
+      font-size: 7.3pt;
+      color: #64748b;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .persona-card {
+      border: 1px solid #cbd5e1;
+      border-top: 3.5px solid #2563eb;
+      border-radius: 8px;
+      padding: 8px 8.5px;
+      background: #ffffff;
+    }
+    .persona-card.student { border-top-color: #059669; }
+    .persona-card.guardian { border-top-color: #d97706; }
+    .persona-card.admin { border-top-color: #7c3aed; }
+    .persona-card.superadmin { border-top-color: #0f172a; }
+    .persona-role {
+      font-size: 8.1pt;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 3px;
+    }
+    .persona-desc {
+      font-size: 7.2pt;
+      color: #475569;
+      line-height: 1.35;
+      margin-bottom: 5px;
+    }
+    .persona-routes {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 6.7pt;
+      color: #1d4ed8;
+      background: #eff6ff;
+      padding: 3px 5px;
+      border-radius: 4px;
+      line-height: 1.35;
+    }
+    .step-list {
+      list-style: none;
+      counter-reset: step;
+    }
+    .step-list li {
+      counter-increment: step;
+      position: relative;
+      padding-left: 23px;
+      margin-bottom: 6px;
+      font-size: 8.5pt;
+      color: #334155;
+    }
+    .step-list li:last-child {
+      margin-bottom: 0;
+    }
+    .step-list li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 1px;
+      width: 15.5px;
+      height: 15.5px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 7.3pt;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-list.emerald li::before { background: #059669; }
+    .step-list.amber li::before { background: #d97706; }
+    .step-list.violet li::before { background: #7c3aed; }
+    .step-list.slate li::before { background: #0f172a; }
+    .route-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 7.4pt;
+      font-weight: 600;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 0.5px 4px;
+      border-radius: 4px;
+    }
+    strong {
+      color: #0f172a;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.7pt;
+      margin-top: 4px;
+    }
+    th {
+      background: #0f172a;
+      color: #ffffff;
+      text-align: left;
+      padding: 5.5px 7px;
+      font-weight: 700;
+      font-size: 7.2pt;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 5px 7px;
+      vertical-align: top;
+      color: #334155;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 6.7pt;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-right: 2px;
+      margin-bottom: 2px;
+    }
+    .badge-core { background: #dbeafe; color: #1e40af; }
+    .badge-future { background: #dcfce7; color: #166534; }
+    .check-yes { color: #059669; font-weight: 800; }
+    .check-ro { color: #d97706; font-weight: 700; }
+    .check-no { color: #cbd5e1; font-weight: 600; }
+    .footer-note {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 7.3pt;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1: COVER + SYSTEM ARCHITECTURE FLOW ==================== -->
+  <section class="page">
+    <div class="page-body">
+      <div class="cover-banner">
+        <div class="eyebrow">Final-Year Engineering Project Documentation · CampusOS Platform</div>
+        <h1>CampusOS — User Guide &amp; System Flow Diagrams</h1>
+        <p>Complete architectural blueprint, user persona taxonomy, end-to-end operational workflows, and step-by-step usage manual for Maharashtra engineering admissions, student campus ERP, guardian transparency, and multi-campus administration.</p>
+        <div class="stat-strip">
+          <div class="stat-box">
+            <div class="stat-val">5 Roles</div>
+            <div class="stat-lbl">Aspirant · Student · Guardian · Admin · Super Admin</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">34 Modules</div>
+            <div class="stat-lbl">25 Core ERP (Part A) + 9 Future Scope (Part B)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">25 Tables</div>
+            <div class="stat-lbl">Live Supabase Postgres + Row-Level Security</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">4 AI Engines</div>
+            <div class="stat-lbl">Matcher · Reality Check · Smart Triage · Nexus AI</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-soft">
+        <div class="section-label">Executive Summary</div>
+        <h3>What CampusOS Does</h3>
+        <p style="font-size: 8.5pt; color: #334155;">
+          <strong>CampusOS</strong> unifies the entire Maharashtra engineering lifecycle into one platform. Prospective students use ground-truth MHT-CET cutoffs, 4-year TCO ROI modeling, and AI recommendations to finalize their CAP Option Form. Once admitted, students transition seamlessly into a full academic and campus ERP covering SPPU SGPA/CGPA tracking, geofenced Smart QR attendance, placement drives, SHA-256 verified certificates, 6-department No-Dues clearance, MahaDBT fee/scholarship ledgers, peer marketplace, and confidential welfare support. Parents view real-time academic and attendance alerts, while College Admins and Super Admins govern approvals, dynamic forms, omnichannel circulars, and multi-tenant feature flags.
+        </p>
+      </div>
+
+      <!-- SYSTEM ARCHITECTURE SVG DIAGRAM -->
+      <div class="diagram-box">
+        <div class="diagram-title">
+          <span>Diagram 1 · End-to-End System Architecture &amp; Data Flow</span>
+          <span class="diagram-caption">Next.js 16 App Router · Gemini AI · Supabase Postgres</span>
+        </div>
+        <svg viewBox="0 0 740 355" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+            </marker>
+            <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+            </marker>
+            <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+            </marker>
+          </defs>
+
+          <!-- Layer 1 Container -->
+          <rect x="10" y="6" width="720" height="88" rx="9" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2" />
+          <text x="22" y="23" font-size="9.2" font-weight="800" fill="#1e40af">LAYER 1 · PRESENTATION &amp; MULTI-PERSONA CLIENT INTERFACE (REACT 19 + TAILWIND v4)</text>
+
+          <rect x="22" y="31" width="215" height="53" rx="7" fill="#ffffff" stroke="#3b82f6" stroke-width="1.2" />
+          <text x="32" y="48" font-size="8.8" font-weight="700" fill="#0f172a">Public Admissions &amp; Discovery</text>
+          <text x="32" y="61" font-size="7.5" fill="#475569">/ · /discover · /cap-predictor</text>
+          <text x="32" y="73" font-size="7.5" fill="#475569">/compare · /college/[id]/reality-check</text>
+
+          <rect x="252" y="31" width="240" height="53" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.2" />
+          <text x="262" y="48" font-size="8.8" font-weight="700" fill="#0f172a">Student, Guardian &amp; Admin ERP Shell</text>
+          <text x="262" y="61" font-size="7.5" fill="#475569">/dashboard · /academics · /placements · /documents</text>
+          <text x="262" y="73" font-size="7.5" fill="#475569">/projects · /clubs · /voice · /forms · /guardian · /admin</text>
+
+          <rect x="507" y="31" width="211" height="53" rx="7" fill="#0f172a" stroke="#1e293b" stroke-width="1.2" />
+          <text x="518" y="48" font-size="8.8" font-weight="700" fill="#ffffff">Smart Nexus AI Widget</text>
+          <text x="518" y="61" font-size="7.5" fill="#93c5fd">Persistent floating advisor across</text>
+          <text x="518" y="73" font-size="7.5" fill="#cbd5e1">every route grounded in catalog data</text>
+
+          <!-- Arrows Layer 1 -> Layer 2 -->
+          <line x1="130" y1="84" x2="130" y2="120" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arrowBlue)" />
+          <line x1="370" y1="84" x2="370" y2="120" stroke="#059669" stroke-width="1.6" marker-end="url(#arrowGreen)" />
+          <line x1="612" y1="84" x2="612" y2="120" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arrowBlue)" />
+
+          <!-- Layer 2 Container -->
+          <rect x="10" y="122" width="720" height="92" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" />
+          <text x="22" y="138" font-size="9.2" font-weight="800" fill="#334155">LAYER 2 · APPLICATION ENGINES &amp; SERVER ROUTE HANDLERS (NEXT.JS 16 APP ROUTER)</text>
+
+          <rect x="22" y="147" width="215" height="56" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+          <text x="32" y="162" font-size="8.6" font-weight="700" fill="#0f172a">Pure Domain Engines (Unit Tested)</text>
+          <text x="32" y="175" font-size="7.4" fill="#475569">• CAP Cutoff &amp; 4-Yr TCO ROI Engine</text>
+          <text x="32" y="186" font-size="7.4" fill="#475569">• SPPU SGPA/CGPA &amp; 75% Guard</text>
+          <text x="32" y="197" font-size="7.4" fill="#475569">• SHA-256 Verifier &amp; Risk Predictor</text>
+
+          <rect x="252" y="147" width="210" height="56" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.2" />
+          <text x="262" y="162" font-size="8.6" font-weight="700" fill="#0f172a">Hybrid Data Access Layer (db.ts)</text>
+          <text x="262" y="175" font-size="7.4" fill="#475569">• Live Supabase REST + Auth Session</text>
+          <text x="262" y="186" font-size="7.4" fill="#475569">• Auto Local Workspace Fallback</text>
+          <text x="262" y="197" font-size="7.4" fill="#475569">• Reactive Cross-Page State Sync</text>
+
+          <rect x="477" y="147" width="241" height="56" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2" />
+          <text x="487" y="162" font-size="8.6" font-weight="700" fill="#1e3a8a">Server-Side AI API Routes (/api/ai/*)</text>
+          <text x="487" y="175" font-size="7.4" fill="#1e40af">• /recommend · /analyze · /classify-issue</text>
+          <text x="487" y="186" font-size="7.4" fill="#1e40af">• /chat (Structured JSON + Retry Backoff)</text>
+          <text x="487" y="197" font-size="7.4" fill="#475569">• Server-only GEMINI_API_KEY security</text>
+
+          <!-- Arrows Layer 2 -> Layer 3 -->
+          <line x1="130" y1="203" x2="130" y2="241" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)" />
+          <line x1="357" y1="203" x2="357" y2="241" stroke="#059669" stroke-width="1.6" marker-end="url(#arrowGreen)" />
+          <line x1="597" y1="203" x2="597" y2="241" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arrowBlue)" />
+
+          <!-- Layer 3 Container -->
+          <rect x="10" y="243" width="720" height="104" rx="9" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2" />
+          <text x="22" y="260" font-size="9.2" font-weight="800" fill="#166534">LAYER 3 · PERSISTENCE, IDENTITY &amp; AI CLOUD INFRASTRUCTURE</text>
+
+          <rect x="22" y="269" width="215" height="67" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+          <text x="32" y="285" font-size="8.6" font-weight="700" fill="#0f172a">Browser Local Workspace</text>
+          <text x="32" y="298" font-size="7.4" fill="#475569">• Instant guest &amp; offline persistence</text>
+          <text x="32" y="310" font-size="7.4" fill="#475569">• Shortlists, CAP Option Forms, QR logs</text>
+          <text x="32" y="322" font-size="7.4" fill="#475569">• CSV / JSON Client Exports</text>
+
+          <rect x="252" y="269" width="225" height="67" rx="7" fill="#ffffff" stroke="#059669" stroke-width="1.4" />
+          <text x="262" y="285" font-size="8.6" font-weight="700" fill="#065f46">Supabase Cloud (Postgres + Auth)</text>
+          <text x="262" y="298" font-size="7.4" fill="#334155">• 25 Relational Tables + RLS Policies</text>
+          <text x="262" y="310" font-size="7.4" fill="#334155">• 30 Seeded MH Colleges, Clubs, Issues</text>
+          <text x="262" y="322" font-size="7.4" fill="#334155">• JWT Auth + Trigger Upvote/Member Sync</text>
+
+          <rect x="492" y="269" width="226" height="67" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="1.4" />
+          <text x="502" y="285" font-size="8.6" font-weight="700" fill="#1e40af">Google Gemini API (@google/genai)</text>
+          <text x="502" y="298" font-size="7.4" fill="#334155">• Dream/Target/Safe MHT-CET Matcher</text>
+          <text x="502" y="310" font-size="7.4" fill="#334155">• Claims-vs-Reality Sentiment Analysis</text>
+          <text x="502" y="322" font-size="7.4" fill="#334155">• Automated Issue Triage &amp; Campus Chat</text>
+        </svg>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-label">Security &amp; Data Integrity</div>
+          <h3>Row-Level Security &amp; Zero-Leak Architecture</h3>
+          <p style="font-size: 8.1pt; color: #475569;">
+            All AI requests execute strictly on the server via Next.js Route Handlers so API keys never reach the browser. Supabase tables enforce PostgreSQL Row-Level Security (RLS) policies scoped to <code style="font-size: 7.6pt;">auth.uid()</code>, while cryptographic certificates are verified via deterministic SHA-256 seal matching.
+          </p>
+        </div>
+        <div class="card">
+          <div class="section-label">Guest + Authenticated Resilience</div>
+          <h3>Zero-Friction Onboarding Flow</h3>
+          <p style="font-size: 8.1pt; color: #475569;">
+            Public admissions tools and interactive ERP workspaces work immediately without login walls via local persistence. Signing in at <span class="route-chip">/login</span> upgrades writes seamlessly to live Supabase Postgres cloud storage across devices.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span>CampusOS — Official User Guide &amp; System Flow Diagrams</span>
+      <span>Page 1 of 6</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2: USER PERSONAS & MULTI-ROLE FLOW DIAGRAM ==================== -->
+  <section class="page">
+    <div class="page-body">
+      <div class="page-header">
+        <h2>Who Uses CampusOS? — 5 User Personas &amp; Journey Flow</h2>
+        <span class="page-num">SECTION 02 · PERSONAS &amp; FLOW</span>
+      </div>
+
+      <p style="font-size: 8.7pt; color: #475569; margin-bottom: 9px;">
+        CampusOS is designed around <strong>five interconnected user personas</strong> spanning pre-admission counseling, four years of undergraduate engineering life, family transparency, institutional operations, and multi-campus governance.
+      </p>
+
+      <div class="persona-grid">
+        <div class="persona-card">
+          <div class="persona-role">1. MHT-CET Aspirant</div>
+          <div class="persona-desc">12th-grade student comparing Maharashtra colleges, predicting CAP cutoffs, auditing placement claims, and exporting a priority Option Form.</div>
+          <div class="persona-routes">/ · /discover<br>/cap-predictor<br>/compare<br>/college/*/reality</div>
+        </div>
+        <div class="persona-card student">
+          <div class="persona-role">2. Engineering Student</div>
+          <div class="persona-desc">Enrolled B.E./B.Tech student tracking SPPU CGPA, QR attendance, placements, certs, No-Dues, fees, capstone, clubs, voice, marketplace &amp; passport.</div>
+          <div class="persona-routes">/dashboard · /academics<br>/placements · /documents<br>/projects · /clubs · /voice<br>/marketplace · /services</div>
+        </div>
+        <div class="persona-card guardian">
+          <div class="persona-role">3. Parent / Guardian</div>
+          <div class="persona-desc">Family stakeholder monitoring real-time SGPA/CGPA, 75% attendance compliance alerts, tuition/scholarship status, and booking faculty meetings.</div>
+          <div class="persona-routes">/guardian<br>/notifications</div>
+        </div>
+        <div class="persona-card admin">
+          <div class="persona-role">4. Faculty / College Admin</div>
+          <div class="persona-desc">HOD, T&amp;P Officer, or Registrar processing approval queues, publishing dynamic forms, broadcasting circulars, and exporting CSV audits.</div>
+          <div class="persona-routes">/admin (Analytics &amp; Queue)<br>/forms (Builder)<br>/notifications (Broadcast)</div>
+        </div>
+        <div class="persona-card superadmin">
+          <div class="persona-role">5. Super Admin</div>
+          <div class="persona-desc">Platform owner governing multi-campus tenants, institutional verification, feature flags (Smart QR, AI, Guardian), and SOC-2 snapshots.</div>
+          <div class="persona-routes">/admin (Super Admin)<br>Tenant Feature Flags<br>JSON Audit Snapshots</div>
+        </div>
+      </div>
+
+      <!-- MULTI-PERSONA SWIMLANE JOURNEY SVG -->
+      <div class="diagram-box">
+        <div class="diagram-title">
+          <span>Diagram 2 · End-to-End Multi-Persona Lifecycle Swimlane Flow</span>
+          <span class="diagram-caption">How All 5 Roles Interact Across Admissions, Campus Life &amp; Governance</span>
+        </div>
+        <svg viewBox="0 0 740 426" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+            </marker>
+            <marker id="arrDash" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+            </marker>
+          </defs>
+
+          <!-- Swimlane 1 -->
+          <rect x="6" y="6" width="728" height="74" rx="8" fill="#eff6ff" stroke="#bfdbfe" />
+          <rect x="6" y="6" width="98" height="74" rx="8" fill="#1d4ed8" />
+          <text x="55" y="38" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">ASPIRANT</text>
+          <text x="55" y="51" text-anchor="middle" font-size="7" fill="#bfdbfe">Pre-Admission</text>
+
+          <rect x="116" y="18" width="112" height="50" rx="6" fill="#ffffff" stroke="#3b82f6" />
+          <text x="172" y="36" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">1. CET AI Matcher</text>
+          <text x="172" y="49" text-anchor="middle" font-size="7" fill="#475569">Dream / Target / Safe</text>
+          <text x="172" y="60" text-anchor="middle" font-size="6.8" fill="#2563eb">/discover</text>
+
+          <line x1="228" y1="43" x2="246" y2="43" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="248" y="18" width="118" height="50" rx="6" fill="#ffffff" stroke="#3b82f6" />
+          <text x="307" y="36" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">2. CAP Option Form</text>
+          <text x="307" y="49" text-anchor="middle" font-size="7" fill="#475569">Cutoff &amp; CSV Export</text>
+          <text x="307" y="60" text-anchor="middle" font-size="6.8" fill="#2563eb">/cap-predictor</text>
+
+          <line x1="366" y1="43" x2="384" y2="43" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="386" y="18" width="112" height="50" rx="6" fill="#ffffff" stroke="#3b82f6" />
+          <text x="442" y="36" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">3. Radar Compare</text>
+          <text x="442" y="49" text-anchor="middle" font-size="7" fill="#475569">Weighted ROI Matrix</text>
+          <text x="442" y="60" text-anchor="middle" font-size="6.8" fill="#2563eb">/compare</text>
+
+          <line x1="498" y1="43" x2="516" y2="43" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="518" y="18" width="116" height="50" rx="6" fill="#ffffff" stroke="#3b82f6" />
+          <text x="576" y="36" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">4. Reality Check</text>
+          <text x="576" y="49" text-anchor="middle" font-size="7" fill="#475569">AI Audit &amp; 4-Yr TCO</text>
+          <text x="576" y="60" text-anchor="middle" font-size="6.8" fill="#2563eb">/college/*/reality-check</text>
+
+          <line x1="634" y1="43" x2="650" y2="43" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="652" y="18" width="72" height="50" rx="6" fill="#dbeafe" stroke="#2563eb" />
+          <text x="688" y="39" text-anchor="middle" font-size="8" font-weight="800" fill="#1e3a8a">Admitted!</text>
+          <text x="688" y="52" text-anchor="middle" font-size="6.8" fill="#1d4ed8">/login</text>
+
+          <!-- Handoff arrow -->
+          <path d="M 688 68 L 688 84 L 172 84 L 172 96" fill="none" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrDash)" />
+
+          <!-- Swimlane 2 -->
+          <rect x="6" y="94" width="728" height="78" rx="8" fill="#ecfdf5" stroke="#a7f3d0" />
+          <rect x="6" y="94" width="98" height="78" rx="8" fill="#059669" />
+          <text x="55" y="128" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">STUDENT</text>
+          <text x="55" y="141" text-anchor="middle" font-size="7" fill="#d1fae5">4-Year ERP</text>
+
+          <rect x="116" y="107" width="112" height="52" rx="6" fill="#ffffff" stroke="#059669" />
+          <text x="172" y="124" text-anchor="middle" font-size="8" font-weight="700" fill="#0f172a">Academics &amp; QR</text>
+          <text x="172" y="137" text-anchor="middle" font-size="7" fill="#475569">CGPA + 75% Guard</text>
+          <text x="172" y="149" text-anchor="middle" font-size="6.8" fill="#047857">/academics</text>
+
+          <line x1="228" y1="133" x2="246" y2="133" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="248" y="107" width="118" height="52" rx="6" fill="#ffffff" stroke="#059669" />
+          <text x="307" y="124" text-anchor="middle" font-size="8" font-weight="700" fill="#0f172a">Docs, Dues &amp; Fees</text>
+          <text x="307" y="137" text-anchor="middle" font-size="7" fill="#475569">SHA-256 · MahaDBT</text>
+          <text x="307" y="149" text-anchor="middle" font-size="6.8" fill="#047857">/documents</text>
+
+          <line x1="366" y1="133" x2="384" y2="133" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="386" y="107" width="112" height="52" rx="6" fill="#ffffff" stroke="#059669" />
+          <text x="442" y="124" text-anchor="middle" font-size="8" font-weight="700" fill="#0f172a">Career &amp; Capstone</text>
+          <text x="442" y="137" text-anchor="middle" font-size="7" fill="#475569">Drives · Internships</text>
+          <text x="442" y="149" text-anchor="middle" font-size="6.8" fill="#047857">/placements · /projects</text>
+
+          <line x1="498" y1="133" x2="516" y2="133" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="518" y="107" width="104" height="52" rx="6" fill="#ffffff" stroke="#059669" />
+          <text x="570" y="124" text-anchor="middle" font-size="8" font-weight="700" fill="#0f172a">Campus Life</text>
+          <text x="570" y="137" text-anchor="middle" font-size="7" fill="#475569">Clubs · Voice · IoT</text>
+          <text x="570" y="149" text-anchor="middle" font-size="6.8" fill="#047857">/clubs · /voice · /services</text>
+
+          <line x1="622" y1="133" x2="638" y2="133" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="640" y="107" width="84" height="52" rx="6" fill="#d1fae5" stroke="#059669" />
+          <text x="682" y="124" text-anchor="middle" font-size="7.8" font-weight="800" fill="#065f46">Skill Passport</text>
+          <text x="682" y="137" text-anchor="middle" font-size="6.9" fill="#047857">Digital ID + QR</text>
+          <text x="682" y="149" text-anchor="middle" font-size="6.8" fill="#047857">/profile</text>
+
+          <!-- Vertical sync arrows -->
+          <line x1="172" y1="159" x2="172" y2="194" stroke="#d97706" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr2)" />
+          <line x1="307" y1="159" x2="307" y2="276" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr2)" />
+
+          <!-- Swimlane 3 -->
+          <rect x="6" y="184" width="728" height="72" rx="8" fill="#fffbeb" stroke="#fde68a" />
+          <rect x="6" y="184" width="98" height="72" rx="8" fill="#d97706" />
+          <text x="55" y="216" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">GUARDIAN</text>
+          <text x="55" y="229" text-anchor="middle" font-size="7" fill="#fef3c7">Parent Portal</text>
+
+          <rect x="116" y="196" width="160" height="48" rx="6" fill="#ffffff" stroke="#d97706" />
+          <text x="196" y="213" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Live CGPA &amp; 75% Alerts</text>
+          <text x="196" y="226" text-anchor="middle" font-size="7" fill="#475569">Auto-synced from Student ERP</text>
+          <text x="196" y="237" text-anchor="middle" font-size="6.8" fill="#b45309">/guardian</text>
+
+          <line x1="276" y1="220" x2="326" y2="220" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="328" y="196" width="165" height="48" rx="6" fill="#ffffff" stroke="#d97706" />
+          <text x="410" y="213" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Fee &amp; Scholarship Ledger</text>
+          <text x="410" y="226" text-anchor="middle" font-size="7" fill="#475569">Pending dues + MahaDBT status</text>
+          <text x="410" y="237" text-anchor="middle" font-size="6.8" fill="#b45309">/guardian</text>
+
+          <line x1="493" y1="220" x2="528" y2="220" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="530" y="196" width="194" height="48" rx="6" fill="#ffffff" stroke="#d97706" />
+          <text x="627" y="213" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Faculty Mentor Scheduling</text>
+          <text x="627" y="226" text-anchor="middle" font-size="7" fill="#475569">Book 1-on-1 academic review slot</text>
+          <text x="627" y="237" text-anchor="middle" font-size="6.8" fill="#b45309">/guardian -&gt; /notifications</text>
+
+          <!-- Swimlane 4 -->
+          <rect x="6" y="266" width="728" height="74" rx="8" fill="#f5f3ff" stroke="#ddd6fe" />
+          <rect x="6" y="266" width="98" height="74" rx="8" fill="#7c3aed" />
+          <text x="55" y="298" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">COLLEGE</text>
+          <text x="55" y="311" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">ADMIN</text>
+
+          <rect x="116" y="278" width="136" height="50" rx="6" fill="#ffffff" stroke="#7c3aed" />
+          <text x="184" y="296" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Dynamic Form Builder</text>
+          <text x="184" y="309" text-anchor="middle" font-size="7" fill="#475569">Publish forms + CSV export</text>
+          <text x="184" y="320" text-anchor="middle" font-size="6.8" fill="#6d28d9">/forms</text>
+
+          <line x1="252" y1="303" x2="270" y2="303" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="272" y="278" width="144" height="50" rx="6" fill="#ffffff" stroke="#7c3aed" />
+          <text x="344" y="296" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Workflow Approval Queue</text>
+          <text x="344" y="309" text-anchor="middle" font-size="7" fill="#475569">Approve Certs, Dues, Forms</text>
+          <text x="344" y="320" text-anchor="middle" font-size="6.8" fill="#6d28d9">/admin · /forms</text>
+
+          <line x1="416" y1="303" x2="434" y2="303" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="436" y="278" width="136" height="50" rx="6" fill="#ffffff" stroke="#7c3aed" />
+          <text x="504" y="296" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Circular Broadcasts</text>
+          <text x="504" y="309" text-anchor="middle" font-size="7" fill="#475569">In-App, Email, SMS, WhatsApp</text>
+          <text x="504" y="320" text-anchor="middle" font-size="6.8" fill="#6d28d9">/notifications · /admin</text>
+
+          <line x1="572" y1="303" x2="588" y2="303" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="590" y="278" width="134" height="50" rx="6" fill="#ffffff" stroke="#7c3aed" />
+          <text x="657" y="296" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Dept Analytics &amp; CSV</text>
+          <text x="657" y="309" text-anchor="middle" font-size="7" fill="#475569">Placement &amp; Attendance KPIs</text>
+          <text x="657" y="320" text-anchor="middle" font-size="6.8" fill="#6d28d9">/admin</text>
+
+          <!-- Swimlane 5 -->
+          <rect x="6" y="350" width="728" height="70" rx="8" fill="#f1f5f9" stroke="#cbd5e1" />
+          <rect x="6" y="350" width="98" height="70" rx="8" fill="#0f172a" />
+          <text x="55" y="382" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">SUPER</text>
+          <text x="55" y="395" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">ADMIN</text>
+
+          <rect x="116" y="362" width="188" height="46" rx="6" fill="#ffffff" stroke="#334155" />
+          <text x="210" y="379" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Multi-Tenant Campus Verification</text>
+          <text x="210" y="392" text-anchor="middle" font-size="7" fill="#475569">Onboard &amp; verify engineering colleges</text>
+
+          <line x1="304" y1="385" x2="328" y2="385" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="330" y="362" width="188" height="46" rx="6" fill="#ffffff" stroke="#334155" />
+          <text x="424" y="379" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Feature Flag Governance</text>
+          <text x="424" y="392" text-anchor="middle" font-size="7" fill="#475569">Toggle Smart QR, Nexus AI, Guardian</text>
+
+          <line x1="518" y1="385" x2="540" y2="385" stroke="#475569" stroke-width="1.4" marker-end="url(#arr2)" />
+
+          <rect x="542" y="362" width="182" height="46" rx="6" fill="#ffffff" stroke="#334155" />
+          <text x="633" y="379" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Compliance &amp; JSON Snapshots</text>
+          <text x="633" y="392" text-anchor="middle" font-size="7" fill="#475569">Immutable audit trail &amp; health export</text>
+        </svg>
+      </div>
+
+      <div class="card-soft">
+        <div class="section-label">Always-Available Companion</div>
+        <h3>Smart Nexus AI (Floating Assistant on Every Screen)</h3>
+        <p style="font-size: 8.3pt; color: #334155;">
+          Any user—whether comparing MHT-CET colleges, checking SPPU attendance rules, or exploring clubs—can click the <strong>Smart Nexus AI</strong> button in the bottom-right corner. It sends conversation context to <span class="route-chip">/api/ai/chat</span> grounded in live CampusOS college fees, packages, clubs, and opportunities, replying in concise ₹ and LPA metrics.
+        </p>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span>CampusOS — Official User Guide &amp; System Flow Diagrams</span>
+      <span>Page 2 of 6</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 3: HOW-TO GUIDE — ASPIRANT & STUDENT ACADEMICS ==================== -->
+  <section class="page">
+    <div class="page-body">
+      <div class="page-header">
+        <h2>Step-by-Step User Guide · Aspirants &amp; Core Student ERP</h2>
+        <span class="page-num">SECTION 03 · HOW TO USE (1/3)</span>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Persona 1 · Prospective Student (MHT-CET Aspirant)</div>
+        <h3>Admissions Discovery, CAP Predictor &amp; Ground-Truth Verification</h3>
+        <ol class="step-list">
+          <li><strong>Start at the Quick Explorer (<span class="route-chip">/</span>):</strong> Review catalog proof metrics (30 Maharashtra campuses, average verified reality score) and browse top colleges by city or jump directly to <em>Find My College</em>.</li>
+          <li><strong>Run the AI MHT-CET Matcher (<span class="route-chip">/discover</span>):</strong> Enter your MHT-CET percentile (e.g., 97.5), reservation category (Open/OBC/SC/ST/EWS/TFWS), preferred branch, city, and budget. Click <em>Find Matching Colleges</em> to receive 6 Gemini-generated <strong>Dream, Target, and Safe</strong> recommendations with match % and rationale. Filter the 30-college directory and click the bookmark icon to build your shortlist.</li>
+          <li><strong>Predict CAP Rounds &amp; Build Option Form (<span class="route-chip">/cap-predictor</span>):</strong> Adjust your percentile, category, and Home University / State quota to compute real-time admission probability tiers (Safe / Target / Dream). Click <em>Add to Option Form</em> on desired college+branch pairs, reorder preferences with Up/Down arrows, and click <strong>Export CSV</strong> for DTE CAP submission.</li>
+          <li><strong>Compare Colleges Side-by-Side (<span class="route-chip">/compare</span>):</strong> Select 2–3 campuses to inspect the multi-axis <strong>SVG Radar Chart</strong> (Placements, Reality Score, Affordability, Campus Life, Rating). Drag the <strong>Weighted Decision Matrix</strong> sliders to match your personal priorities and export the final ranked comparison as CSV.</li>
+          <li><strong>Verify Claims &amp; 4-Year TCO ROI (<span class="route-chip">/college/coep/reality-check</span>):</strong> Switch between any of the 30 campuses. Inspect the 4-year placement trend chart, toggle Hostel and EBC/TFWS scholarship waivers in the <strong>4-Year TCO &amp; Payback Simulator</strong>, click <em>Run AI Analysis</em> for a live Gemini Claims-vs-Reality audit, and read or post verified student reviews.</li>
+          <li><strong>Create Your Account (<span class="route-chip">/login</span>):</strong> Sign up with email and password via Supabase Auth to sync your profile, club memberships, votes, and issues to the cloud database.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Persona 2 · Enrolled Engineering Student (Part A: Academics, Career &amp; Docs)</div>
+        <h3>Daily Academic Tracking, Placement Prep, Certificates &amp; Capstone Management</h3>
+        <ol class="step-list emerald">
+          <li><strong>Command Center Overview (<span class="route-chip">/dashboard</span>):</strong> Monitor live KPI cards (Joined Clubs, Open Issues, Shortlisted Colleges, Skill Count), RSVP to upcoming campus events, review the live Supabase Campus Voice feed, and launch any ERP module from the Quick Hub.</li>
+          <li><strong>Academics, Smart QR Attendance &amp; AI Risk (<span class="route-chip">/academics</span>):</strong> View your auto-calculated <strong>SPPU 10-point SGPA/CGPA</strong> and multi-semester SVG trajectory chart. Use the <strong>Smart QR Geofenced Check-In</strong> to mark attendance within campus coordinates, check the <strong>75% Attendance Guard</strong> (exact lectures you can miss or must attend), review the <strong>AI Early-Warning Academic Risk Score</strong>, and add/remove semester courses or update letter grades live.</li>
+          <li><strong>Placement Prep &amp; Drive Tracker (<span class="route-chip">/placements</span>):</strong> Increment DSA, OS, DBMS, CN, and System Design readiness trackers, view CGPA-filtered eligibility across active campus recruitment drives, add new company drives, and update interview stage statuses (Applied → Online Test → Technical → HR → Offered).</li>
+          <li><strong>Certificates, Cryptographic Verifier, No-Dues &amp; Fees (<span class="route-chip">/documents</span>):</strong>
+            <br>• <em>Certificates &amp; Verifier:</em> Request Bonafide, Transcript, Migration, or Character certificates and paste any SHA-256 verification hash into the <strong>Cryptographic Credential Verifier</strong> to validate authenticity.
+            <br>• <em>6-Department No-Dues:</em> Track clearance across Library, Accounts, Lab, Hostel, T&amp;P, and Sports departments and submit clearance requests.
+            <br>• <em>Fees &amp; MahaDBT Scholarships:</em> Pay pending semester fee installments and apply for EBC, Post-Matric, or TFWS scholarships.</li>
+          <li><strong>Final-Year Capstone &amp; Internships (<span class="route-chip">/projects</span>):</strong> Track major project milestones (Synopsis → SRS → Prototype → Defense), add new milestones with deadlines, toggle completion progress, and log industrial internship offers with stipend, duration, and mentor details.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span>CampusOS — Official User Guide &amp; System Flow Diagrams</span>
+      <span>Page 3 of 6</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 4: CAMPUS LIFE, GUARDIAN & WORKFLOW DIAGRAM ==================== -->
+  <section class="page">
+    <div class="page-body">
+      <div class="page-header">
+        <h2>Campus Life, Guardian Portal &amp; Workflow Engine</h2>
+        <span class="page-num">SECTION 04 · HOW TO USE (2/3)</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-label">Persona 2 · Student (Part B: Campus Life &amp; Smart Tech)</div>
+          <h3>Clubs, Voice, Marketplace, IoT &amp; Skill Passport</h3>
+          <ol class="step-list emerald">
+            <li><strong>Clubs &amp; Societies (<span class="route-chip">/clubs</span>):</strong> Filter by Technical, Cultural, Sports, or Social categories and click <em>Join Club</em> (persisted to Supabase when signed in).</li>
+            <li><strong>Campus Voice + AI Smart Triage (<span class="route-chip">/voice</span>):</strong> Enter an issue title and details, click <strong>Smart Triage</strong> so Gemini classifies category, severity, and target department, then submit or upvote peer issues.</li>
+            <li><strong>Learn &amp; Earn (<span class="route-chip">/learn-and-earn</span>):</strong> Maintain your technical skill inventory, apply to paid campus gigs/freelance bounties, and enroll in peer-led workshops.</li>
+            <li><strong>Marketplace &amp; Hackathon Teams (<span class="route-chip">/marketplace</span>):</strong> Buy, sell, or reserve textbooks, calculators, and Arduino kits, or join/create Smart India Hackathon (SIH) teams by role.</li>
+            <li><strong>Alumni, Smart IoT &amp; Safety (<span class="route-chip">/services</span>):</strong> Book 1-on-1 alumni mentorship sessions, reserve real-time Smart Library seats / AI GPU Lab nodes / campus shuttles, and submit confidential wellness or safety desk tickets.</li>
+            <li><strong>Digital ID &amp; Skill Passport (<span class="route-chip">/profile</span>):</strong> Edit your academic profile, display your verifiable Student QR Identity Card, and download your machine-readable <strong>Skill Passport JSON</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="section-label">Persona 3 · Parent / Guardian Portal</div>
+          <h3>Real-Time Academic &amp; Financial Transparency</h3>
+          <ol class="step-list amber">
+            <li><strong>Open Guardian Portal (<span class="route-chip">/guardian</span>):</strong> View your ward's live-synced SPPU CGPA, overall attendance percentage, and instant risk status pulled directly from the student workspace.</li>
+            <li><strong>Inspect 75% Attendance Digest:</strong> Review per-subject lecture counts and immediately spot any course approaching or below the 75% university exam eligibility cutoff.</li>
+            <li><strong>Monitor Fees &amp; Scholarships:</strong> Track paid tuition installments, remaining fee balance, and active MahaDBT scholarship verification progress.</li>
+            <li><strong>Book a Faculty Mentor Meeting:</strong> Select a date, time slot, and topic (Attendance Review, Placement Readiness, or Scholarship Query) and submit to schedule a verified mentor call—generating an instant confirmation alert in <span class="route-chip">/notifications</span>.</li>
+          </ol>
+          <div style="margin-top: 9px; padding: 8px 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; font-size: 7.9pt; color: #92400e;">
+            <strong>Live Cross-Portal Sync:</strong> Any QR attendance check-in on <span class="route-chip">/academics</span> or fee payment on <span class="route-chip">/documents</span> updates the Parent / Guardian Portal immediately.
+          </div>
+        </div>
+      </div>
+
+      <!-- WORKFLOW & APPROVAL ENGINE SVG DIAGRAM -->
+      <div class="diagram-box">
+        <div class="diagram-title">
+          <span>Diagram 3 · Workflow Approval, Verification &amp; Alert Pipeline</span>
+          <span class="diagram-caption">Student Submission → AI / Crypto Check → Admin Action → Audit Log</span>
+        </div>
+        <svg viewBox="0 0 740 190" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+            </marker>
+          </defs>
+
+          <rect x="10" y="22" width="128" height="78" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3" />
+          <text x="74" y="41" text-anchor="middle" font-size="8.4" font-weight="800" fill="#1e3a8a">1. REQUEST CREATED</text>
+          <text x="74" y="56" text-anchor="middle" font-size="7.3" fill="#334155">• Certificate / No-Dues</text>
+          <text x="74" y="68" text-anchor="middle" font-size="7.3" fill="#334155">• Dynamic Form Entry</text>
+          <text x="74" y="80" text-anchor="middle" font-size="7.3" fill="#334155">• Issue / Scholarship</text>
+          <text x="74" y="93" text-anchor="middle" font-size="6.8" fill="#2563eb">Student Portal</text>
+
+          <line x1="138" y1="61" x2="162" y2="61" stroke="#334155" stroke-width="1.5" marker-end="url(#arr3)" />
+
+          <rect x="164" y="22" width="136" height="78" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.3" />
+          <text x="232" y="41" text-anchor="middle" font-size="8.4" font-weight="800" fill="#065f46">2. AUTO-VALIDATION</text>
+          <text x="232" y="56" text-anchor="middle" font-size="7.3" fill="#334155">• Schema &amp; Field Check</text>
+          <text x="232" y="68" text-anchor="middle" font-size="7.3" fill="#334155">• Gemini Smart Triage</text>
+          <text x="232" y="80" text-anchor="middle" font-size="7.3" fill="#334155">• SHA-256 Hash Seal</text>
+          <text x="232" y="93" text-anchor="middle" font-size="6.8" fill="#047857">AI + Crypto Engine</text>
+
+          <line x1="300" y1="61" x2="324" y2="61" stroke="#334155" stroke-width="1.5" marker-end="url(#arr3)" />
+
+          <rect x="326" y="22" width="132" height="78" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.3" />
+          <text x="392" y="41" text-anchor="middle" font-size="8.4" font-weight="800" fill="#5b21b6">3. APPROVAL QUEUE</text>
+          <text x="392" y="56" text-anchor="middle" font-size="7.3" fill="#334155">• Routed to HOD / T&amp;P</text>
+          <text x="392" y="68" text-anchor="middle" font-size="7.3" fill="#334155">• SLA Priority Tagging</text>
+          <text x="392" y="80" text-anchor="middle" font-size="7.3" fill="#334155">• Approve / Reject Action</text>
+          <text x="392" y="93" text-anchor="middle" font-size="6.8" fill="#6d28d9">/forms &amp; /admin</text>
+
+          <line x1="458" y1="61" x2="482" y2="61" stroke="#334155" stroke-width="1.5" marker-end="url(#arr3)" />
+
+          <rect x="484" y="12" width="114" height="44" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3" />
+          <text x="541" y="31" text-anchor="middle" font-size="8.2" font-weight="800" fill="#166534">APPROVED</text>
+          <text x="541" y="44" text-anchor="middle" font-size="7" fill="#15803d">Sealed &amp; Issued</text>
+
+          <rect x="484" y="66" width="114" height="44" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.3" />
+          <text x="541" y="85" text-anchor="middle" font-size="8.2" font-weight="800" fill="#991b1b">ACTION NEEDED</text>
+          <text x="541" y="98" text-anchor="middle" font-size="7" fill="#b91c1c">Returned w/ Reason</text>
+
+          <line x1="598" y1="34" x2="622" y2="52" stroke="#334155" stroke-width="1.4" marker-end="url(#arr3)" />
+          <line x1="598" y1="88" x2="622" y2="70" stroke="#334155" stroke-width="1.4" marker-end="url(#arr3)" />
+
+          <rect x="624" y="22" width="106" height="78" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="1.3" />
+          <text x="677" y="41" text-anchor="middle" font-size="8.2" font-weight="800" fill="#ffffff">4. DISPATCH</text>
+          <text x="677" y="56" text-anchor="middle" font-size="7.1" fill="#93c5fd">In-App · Email</text>
+          <text x="677" y="68" text-anchor="middle" font-size="7.1" fill="#93c5fd">SMS · WhatsApp</text>
+          <text x="677" y="80" text-anchor="middle" font-size="7.1" fill="#cbd5e1">+ Audit Snapshot</text>
+          <text x="677" y="93" text-anchor="middle" font-size="6.8" fill="#34d399">/notifications</text>
+
+          <rect x="10" y="126" width="720" height="48" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="4 3" />
+          <text x="24" y="145" font-size="8.2" font-weight="700" fill="#0f172a">Closed-Loop Auditability &amp; Analytics:</text>
+          <text x="24" y="160" font-size="7.5" fill="#475569">Every status change updates Student Documents/Forms, notifies Guardians if academic/financial, recalculates Admin KPI bars, and exports cleanly to CSV / JSON.</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span>CampusOS — Official User Guide &amp; System Flow Diagrams</span>
+      <span>Page 4 of 6</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 5: ADMIN, SUPER ADMIN & RBAC PERMISSION MATRIX ==================== -->
+  <section class="page">
+    <div class="page-body">
+      <div class="page-header">
+        <h2>College Admin, Super Admin &amp; Role Access Matrix</h2>
+        <span class="page-num">SECTION 05 · HOW TO USE (3/3)</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-label">Persona 4 · Faculty &amp; College Administrator</div>
+          <h3>Forms, Approvals, Broadcasts &amp; Analytics</h3>
+          <ol class="step-list violet">
+            <li><strong>Dynamic Form Builder (<span class="route-chip">/forms</span>):</strong> Create custom campus forms (Hackathon Registration, Hostel Leave, Scholarship Undertaking) with text, select, date, and checkbox fields. Collect validated student entries and click <strong>Export Responses CSV</strong>.</li>
+            <li><strong>Workflow Approval Queue (<span class="route-chip">/admin</span> → College Admin):</strong> Review pending Bonafide certificates, No-Dues clearances, and form workflows; click <strong>Approve</strong> or <strong>Reject</strong> with one click.</li>
+            <li><strong>Omnichannel Circulars (<span class="route-chip">/notifications</span> &amp; <span class="route-chip">/admin</span>):</strong> Compose urgent exam, placement, or holiday notices and dispatch across In-App, Email, SMS, and WhatsApp channels.</li>
+            <li><strong>Department Analytics (<span class="route-chip">/admin</span> → Analytics):</strong> Inspect department-wise placement and attendance SVG bar charts and download the full <strong>Department Audit CSV</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="section-label">Persona 5 · Super Admin &amp; Platform Owner</div>
+          <h3>Multi-Tenant Governance &amp; Future Scope</h3>
+          <ol class="step-list slate">
+            <li><strong>Multi-Campus Tenant Registry (<span class="route-chip">/admin</span> → Super Admin):</strong> Manage onboarded Maharashtra engineering institutes (COEP, VJTI, PICT, SPIT, VIT Pune), verify institutional status, and track active student counts.</li>
+            <li><strong>Real-Time Feature Flag Toggles:</strong> Enable or disable platform modules per tenant—including Smart QR Geofenced Attendance, Smart Nexus AI Assistant, Cryptographic Verifier, and Parent Guardian Portal.</li>
+            <li><strong>Audit Snapshots &amp; Compliance:</strong> Export full platform state as a structured <strong>JSON Governance Snapshot</strong> for NAAC, NBA, or SOC-2 compliance reviews.</li>
+            <li><strong>Future Scope Control Panel (<span class="route-chip">/admin</span> → Future Scope):</strong> Inspect and launch all 9 live Part B modules directly from one executive directory.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Access Governance</div>
+        <h3>Role-Based Access Control (RBAC) Capability Matrix</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 34%;">Platform Capability / Domain</th>
+              <th style="width: 13%;">Aspirant</th>
+              <th style="width: 13%;">Student</th>
+              <th style="width: 13%;">Guardian</th>
+              <th style="width: 13%;">College Admin</th>
+              <th style="width: 14%;">Super Admin</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>MHT-CET Matcher, CAP Predictor &amp; Compare</strong></td>
+              <td><span class="check-yes">Full Access</span></td>
+              <td><span class="check-yes">Full Access</span></td>
+              <td><span class="check-ro">View Only</span></td>
+              <td><span class="check-ro">View Only</span></td>
+              <td><span class="check-yes">Full Access</span></td>
+            </tr>
+            <tr>
+              <td><strong>SPPU Academics, Smart QR &amp; Placement Prep</strong></td>
+              <td><span class="check-no">—</span></td>
+              <td><span class="check-yes">Full Access</span></td>
+              <td><span class="check-ro">Live Digest</span></td>
+              <td><span class="check-ro">Dept KPIs</span></td>
+              <td><span class="check-ro">Audit View</span></td>
+            </tr>
+            <tr>
+              <td><strong>Certificates, SHA-256 Verifier &amp; No-Dues</strong></td>
+              <td><span class="check-no">—</span></td>
+              <td><span class="check-yes">Request/Verify</span></td>
+              <td><span class="check-ro">Fee Ledger</span></td>
+              <td><span class="check-yes">Approve/Issue</span></td>
+              <td><span class="check-ro">Audit View</span></td>
+            </tr>
+            <tr>
+              <td><strong>Clubs, Campus Voice (AI Triage) &amp; Marketplace</strong></td>
+              <td><span class="check-no">—</span></td>
+              <td><span class="check-yes">Full Access</span></td>
+              <td><span class="check-no">—</span></td>
+              <td><span class="check-yes">Status Triage</span></td>
+              <td><span class="check-yes">Moderation</span></td>
+            </tr>
+            <tr>
+              <td><strong>Parent Portal &amp; Faculty Mentor Booking</strong></td>
+              <td><span class="check-no">—</span></td>
+              <td><span class="check-ro">Data Source</span></td>
+              <td><span class="check-yes">Full Access</span></td>
+              <td><span class="check-yes">Confirm Slot</span></td>
+              <td><span class="check-ro">Audit View</span></td>
+            </tr>
+            <tr>
+              <td><strong>Dynamic Form Builder &amp; Workflow Approvals</strong></td>
+              <td><span class="check-no">—</span></td>
+              <td><span class="check-yes">Submit Entry</span></td>
+              <td><span class="check-no">—</span></td>
+              <td><span class="check-yes">Build/Approve</span></td>
+              <td><span class="check-yes">Full Access</span></td>
+            </tr>
+            <tr>
+              <td><strong>Omnichannel Circular Broadcasts</strong></td>
+              <td><span class="check-no">—</span></td>
+              <td><span class="check-ro">Receive/Read</span></td>
+              <td><span class="check-ro">Receive/Read</span></td>
+              <td><span class="check-yes">Compose/Send</span></td>
+              <td><span class="check-yes">Global Send</span></td>
+            </tr>
+            <tr>
+              <td><strong>Multi-Tenant Verification &amp; Feature Flags</strong></td>
+              <td><span class="check-no">—</span></td>
+              <td><span class="check-no">—</span></td>
+              <td><span class="check-no">—</span></td>
+              <td><span class="check-no">—</span></td>
+              <td><span class="check-yes">Full Control</span></td>
+            </tr>
+            <tr>
+              <td><strong>Smart Nexus AI Global Assistant</strong></td>
+              <td><span class="check-yes">Full Access</span></td>
+              <td><span class="check-yes">Full Access</span></td>
+              <td><span class="check-yes">Full Access</span></td>
+              <td><span class="check-yes">Full Access</span></td>
+              <td><span class="check-yes">Full Access</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-soft">
+        <div class="section-label">Quick Onboarding Tip</div>
+        <h3>Demoing All 5 Personas During Project Evaluation</h3>
+        <p style="font-size: 8.2pt; color: #334155;">
+          For faculty or viva demonstrations, walk through the app in chronological order: begin at <span class="route-chip">/discover</span> and <span class="route-chip">/cap-predictor</span> as an MHT-CET Aspirant, transition into <span class="route-chip">/dashboard</span> → <span class="route-chip">/academics</span> → <span class="route-chip">/documents</span> → <span class="route-chip">/voice</span> as an Engineering Student, switch to <span class="route-chip">/guardian</span> to show real-time live sync with parents, and finish at <span class="route-chip">/forms</span> and <span class="route-chip">/admin</span> to demonstrate College Admin approvals and Super Admin multi-tenant feature flags.
+        </p>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span>CampusOS — Official User Guide &amp; System Flow Diagrams</span>
+      <span>Page 5 of 6</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 6: COMPLETE ROUTE & MODULE DIRECTORY ==================== -->
+  <section class="page">
+    <div class="page-body">
+      <div class="page-header">
+        <h2>Complete Route &amp; Capability Directory (All 21 Routes)</h2>
+        <span class="page-num">SECTION 06 · QUICK REFERENCE</span>
+      </div>
+
+      <div class="card" style="padding: 9px 11px;">
+        <div class="section-label">Full Platform Map</div>
+        <h3>Every Live Route Mapped to Part A (Core ERP) &amp; Part B (Future Scope)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 24%;">Route</th>
+              <th style="width: 14%;">Scope</th>
+              <th style="width: 22%;">Primary Persona(s)</th>
+              <th style="width: 40%;">Key Capabilities</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="route-chip">/</span> · <span class="route-chip">/discover</span></td>
+              <td><span class="badge badge-core">Part A</span></td>
+              <td>MHT-CET Aspirant</td>
+              <td>30-college directory, filters, shortlist &amp; Gemini Dream/Target/Safe AI Matcher</td>
+            </tr>
+            <tr>
+              <td><span class="route-chip">/cap-predictor</span></td>
+              <td><span class="badge badge-core">Part A</span></td>
+              <td>MHT-CET Aspirant</td>
+              <td>Category/quota CAP cutoff engine, priority Option Form Builder &amp; CSV export</td>
+            </tr>
+            <tr>
+              <td><span class="route-chip">/compare</span></td>
+              <td><span class="badge badge-core">Part A</span></td>
+              <td>MHT-CET Aspirant</td>
+              <td>Side-by-side 2–3 college compare, SVG Radar Chart &amp; Weighted Decision Matrix</td>
+            </tr>
+            <tr>
+              <td><span class="route-chip">/college/[id]/reality-check</span></td>
+              <td><span class="badge badge-core">Part A</span></td>
+              <td>Aspirant · Student</td>
+              <td>4-Yr placement trend, 4-Yr TCO/Payback simulator, Gemini audit &amp; peer reviews</td>
+            </tr>
+            <tr>
+              <td><span class="route-chip">/login</span> · <span class="route-chip">/dashboard</span></td>
+              <td><span class="badge badge-core">Part A</span></td>
+              <td>All Authenticated Roles</td>
+              <td>Supabase Auth sign-in/up, student overview KPIs, event RSVPs &amp; Quick Hub</td>
+            </tr>
+            <tr>
+              <td><span class="route-chip">/academics</span></td>
+              <td><span class="badge badge-core">Part A</span><span class="badge badge-future">Part B</span></td>
+              <td>Student</td>
+              <td>SPPU SGPA/CGPA, 75% Attendance Guard, Smart QR Geofence &amp; AI Risk Predictor</td>
+            </tr>
+            <tr>
+              <td><span class="route-chip">/placements</span> · <span class="route-chip">/projects</span></td>
+              <td><span class="badge badge-core">Part A</span></td>
+              <td>Student</td>
+              <td>DSA/Core CS prep tracker, CGPA-linked drives, Capstone milestones &amp; internships</td>
+            </tr>
+            <tr>
+              <td><span class="route-chip">/documents</span></td>
+              <td><span class="badge badge-core">Part A</span><span class="badge badge-future">Part B</span></td>
+              <td>Student · Admin</td>
+              <td>Certificates, SHA-256 Cryptographic Verifier, 6-Dept No-Dues &amp; MahaDBT fees</td>
+            </tr>
+            <tr>
+              <td><span class="route-chip">/clubs</span> · <span class="route-chip">/voice</span> · <span class="route-chip">/learn-and-earn</span></td>
+              <td><span class="badge badge-core">Part A</span></td>
+              <td>Student</td>
+              <td>Live Supabase clubs, Campus Voice + AI Smart Triage, skills &amp; paid campus gigs</td>
+            </tr>
+            <tr>
+              <td><span class="route-chip">/marketplace</span> · <span class="route-chip">/services</span></td>
+              <td><span class="badge badge-future">Part B</span></td>
+              <td>Student · Alumni</td>
+              <td>Peer marketplace, Hackathon teams, Alumni mentors, IoT seats/GPUs &amp; Welfare desk</td>
+            </tr>
+            <tr>
+              <td><span class="route-chip">/forms</span> · <span class="route-chip">/notifications</span></td>
+              <td><span class="badge badge-core">Part A</span><span class="badge badge-future">Part B</span></td>
+              <td>Student · College Admin</td>
+              <td>Dynamic Form Builder (CSV), Workflow Engine &amp; Omnichannel Broadcasts</td>
+            </tr>
+            <tr>
+              <td><span class="route-chip">/guardian</span> · <span class="route-chip">/profile</span></td>
+              <td><span class="badge badge-core">Part A</span><span class="badge badge-future">Part B</span></td>
+              <td>Guardian · Student</td>
+              <td>Live parent academic/fee/mentor portal &amp; Student Digital ID + Skill Passport QR</td>
+            </tr>
+            <tr>
+              <td><span class="route-chip">/admin</span> + <strong>Smart Nexus AI</strong></td>
+              <td><span class="badge badge-core">Part A</span><span class="badge badge-future">Part B</span></td>
+              <td>College Admin · Super Admin</td>
+              <td>Dept Analytics SVG/CSV, Approval Queue, Multi-Tenant Flags &amp; Global AI Advisor</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-3">
+        <div class="card-soft">
+          <div class="section-label">Database Stack</div>
+          <h3>Supabase Postgres</h3>
+          <p style="font-size: 7.9pt; color: #475569;">25 live tables initialized &amp; seeded with 30 Maharashtra colleges, clubs, issues, events, opportunities, reviews, and full RLS protection.</p>
+        </div>
+        <div class="card-soft">
+          <div class="section-label">AI Intelligence</div>
+          <h3>Live Gemini API</h3>
+          <p style="font-size: 7.9pt; color: #475569;">4 server-side endpoints with structured JSON schemas and exponential-backoff retry handling for zero-downtime reliability.</p>
+        </div>
+        <div class="card-soft">
+          <div class="section-label">Quality Verified</div>
+          <h3>End-to-End Tested</h3>
+          <p style="font-size: 7.9pt; color: #475569;">21 unit tests passing, all 21 routes verified in desktop &amp; mobile Chromium with zero console errors and zero layout overflow.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span>CampusOS — Official User Guide &amp; System Flow Diagrams · Verified Live Build</span>
+      <span>Page 6 of 6</span>
+    </div>
+  </section>
+
+</body>
+</html>

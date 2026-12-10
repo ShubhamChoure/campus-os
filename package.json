@@ -10,7 +10,7 @@
     "db:setup": "node --env-file=.env.local scripts/db-setup.mjs"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
+    "@google/genai": "^3.7.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.117.3",
     "lucide-react": "^1.52.0",

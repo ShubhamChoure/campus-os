@@ -33,18 +33,23 @@ insert into public.colleges (id, name, city, type, branches, fees, rating, reali
   ('aissms-pune', 'AISSMS College of Engineering', 'Pune', 'Private', array['Computer Engineering','Chemical Engineering','Civil Engineering','Mechanical Engineering Sandwich','Electrical Engineering','Electronics & Telecommunication']::text[], 135000, 4, 74, null, 'Safe', 73, 5, 18, '11 acres', 'A+', 1992, 3300, 190, 'https://images.unsplash.com/photo-1592289129524-81413a6c117b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80')
 on conflict do nothing;
 
--- Generic reviews (college_id null) show on every Reality Check page.
+-- Seed verified reviews attached to flagship Maharashtra colleges
 delete from public.reviews where college_id is null;
-insert into public.reviews (author, year, rating, text, verified) values
-  ('Rahul S.', 'Final Year, CS', 5, 'Excellent faculty and placement opportunities. The coding culture is very strong here. Most of my batchmates got placed in top product companies.', true),
-  ('Priya M.', '3rd Year, IT', 4, 'Good infrastructure, but the syllabus needs to be updated to match current industry standards. Placements are great though.', true),
-  ('Amit K.', 'Alumni, 2022', 4.5, 'The ROI (Return on Investment) is unbeatable if you manage to secure a seat. The peer group pushes you to do better.', true),
-  ('Neha J.', '2nd Year, ENTC', 3.5, 'Hostel facilities are average and canteen food is repetitive. Academically it is very rigorous, expect a lot of assignments.', true),
-  ('Rohan P.', 'Final Year, Mech', 4, 'Core placements are decent, but many opt for IT companies. The labs are well-equipped and professors are helpful.', true),
-  ('Sneha D.', '3rd Year, CS', 5, 'Amazing college life! The cultural fest is the best in the city. Clubs and societies are very active.', true),
-  ('Vikram B.', '1st Year, Civil', 4, 'Strict attendance policy (75% compulsory) can be annoying, but otherwise the campus is beautiful and seniors are very supportive.', true),
-  ('Anjali T.', 'Alumni, 2021', 4.5, 'Got placed in a top MNC thanks to the T&P cell. They conducted many mock interviews and aptitude training sessions.', true)
-on conflict do nothing;
+insert into public.reviews (college_id, author, year, rating, text, verified)
+select v.college_id, v.author, v.year, v.rating, v.text, v.verified
+from (values
+  ('coep', 'Rahul S.', 'Final Year, CS', 5.0, 'Excellent faculty and placement opportunities. The coding culture is very strong here. Most of my batchmates got placed in top product companies.', true),
+  ('coep', 'Priya M.', '3rd Year, IT', 4.0, 'Good infrastructure, though parts of the syllabus could be updated faster. Placements and alumni network are outstanding.', true),
+  ('vjti', 'Amit K.', 'Alumni, 2024', 4.5, 'The ROI (Return on Investment) is unbeatable if you secure a seat. The peer group pushes you to excel.', true),
+  ('pict', 'Neha J.', '2nd Year, ENTC', 3.5, 'Hostel facilities are limited and schedules are strict, but coding placements are among the strongest in Pune.', true),
+  ('vit', 'Rohan P.', 'Final Year, Mech', 4.0, 'Core placements are steady and many students transition into product/analytics roles. Labs and clubs are active.', true),
+  ('spit-mumbai', 'Sneha D.', '3rd Year, CS', 5.0, 'Great peer group and strong Mumbai recruiter access. Hackathons and technical societies run every month.', true),
+  ('walchand', 'Vikram B.', '1st Year, Civil', 4.0, 'Strict 75% attendance policy can feel intense, but the 90-acre campus is peaceful and seniors are supportive.', true),
+  ('cummins-pune', 'Anjali T.', 'Alumni, 2025', 4.5, 'Got placed in a top product company thanks to the T&P cell mock interviews and technical prep tracks.', true)
+) as v(college_id, author, year, rating, text, verified)
+where not exists (
+  select 1 from public.reviews r where r.college_id = v.college_id and r.author = v.author
+);
 
 insert into public.clubs (id, name, category, members, description, icon, next_event, next_event_date) values
   ('c1', 'Google Developer Student Club', 'Technical', 250, 'Learn, build, and grow with Google technologies.', '💻', 'Web Dev Bootcamp', 'Today'),
@@ -67,12 +72,12 @@ insert into public.events (id, name, time, icon, club, location) values
 on conflict do nothing;
 
 insert into public.opportunities (id, title, description, skill_required, reward, posted_by, deadline, type) values
-  ('o1', 'Frontend Developer for Startup', 'Need a React developer to build a landing page for an ed-tech startup.', 'React.js', '₹5,000', 'Alumni Network', '2023-11-05', 'Freelance'),
-  ('o2', 'UI Designer for App', 'Looking for a designer to create wireframes and mockups for a campus app.', 'Figma / UI/UX', '₹3,000', 'E-Cell', '2023-10-30', 'Project'),
-  ('o3', 'Content Writer for Tech Blog', 'Write 4 articles per month on emerging tech trends.', 'Technical Writing', '₹2,000/month', 'Tech Club', '2023-11-10', 'Internship'),
-  ('o4', 'Video Editor for College Fest', 'Edit promo videos and daily recap reels for the cultural fest.', 'Premiere Pro / Final Cut', 'Free Entry & Merch + ₹1500', 'Cultural Committee', '2023-10-28', 'Project'),
-  ('o5', 'React Native Developer', 'Help build a mobile version of the student portal.', 'React Native', '₹8,000', 'IT Dept', '2023-11-15', 'Freelance')
-on conflict do nothing;
+  ('o1', 'Frontend Developer for Startup', 'Need a React developer to build a landing page for an ed-tech startup.', 'React.js', '₹5,000', 'Alumni Network', '2026-12-28', 'Freelance'),
+  ('o2', 'UI Designer for App', 'Looking for a designer to create wireframes and mockups for a campus app.', 'Figma / UI/UX', '₹3,000', 'E-Cell', '2026-12-24', 'Project'),
+  ('o3', 'Content Writer for Tech Blog', 'Write 4 articles per month on emerging tech trends.', 'Technical Writing', '₹2,000/month', 'Tech Club', '2027-01-10', 'Internship'),
+  ('o4', 'Video Editor for College Fest', 'Edit promo videos and daily recap reels for the cultural fest.', 'Premiere Pro / Final Cut', 'Free Entry & Merch + ₹1500', 'Cultural Committee', '2026-12-22', 'Project'),
+  ('o5', 'React Native Developer', 'Help build a mobile version of the student portal.', 'React Native', '₹8,000', 'IT Dept', '2027-01-15', 'Freelance')
+on conflict (id) do update set deadline = excluded.deadline;
 
 delete from public.skills where user_id is null;
 insert into public.skills (name, level, category) values
@@ -86,11 +91,11 @@ on conflict do nothing;
 
 delete from public.issues where created_by is null;
 insert into public.issues (title, description, category, status, upvotes, assigned_to, created_at) values
-  ('Wi-Fi in Library is down', 'The Wi-Fi router on the 2nd floor of the library has been down since yesterday.', 'Infrastructure', 'In Progress', 45, 'IT Dept', '2023-10-24'),
-  ('Water cooler in CS building leaking', 'Water is leaking from the cooler near lab 204, causing a slippery floor.', 'Infrastructure', 'Open', 82, null, '2023-10-25'),
-  ('Request for extended library hours during midterms', 'Can we keep the library open until 11 PM during the midterm week?', 'Academic', 'Resolved', 120, 'Librarian', '2023-10-15'),
-  ('Canteen food quality dropping', 'The thali served in the main canteen has been very oily lately.', 'Canteen', 'Open', 210, null, '2023-10-26'),
-  ('Hostel A washing machines not working', '3 out of 5 washing machines in Hostel A are out of order.', 'Hostel', 'In Progress', 65, 'Hostel Warden', '2023-10-22'),
-  ('Bus schedule not followed', 'The 8:30 AM bus from the station is consistently 15 mins late.', 'Transport', 'Open', 95, null, '2023-10-26')
+  ('Wi-Fi in Library is down', 'The Wi-Fi router on the 2nd floor of the library has been down since yesterday.', 'Infrastructure', 'In Progress', 45, 'IT Dept', '2026-12-01'),
+  ('Water cooler in CS building leaking', 'Water is leaking from the cooler near lab 204, causing a slippery floor.', 'Infrastructure', 'Open', 82, null, '2026-12-03'),
+  ('Request for extended library hours during midterms', 'Can we keep the library open until 11 PM during the midterm week?', 'Academic', 'Resolved', 120, 'Librarian', '2026-11-26'),
+  ('Canteen food quality dropping', 'The thali served in the main canteen has been very oily lately.', 'Canteen', 'Open', 210, null, '2026-12-05'),
+  ('Hostel A washing machines not working', '3 out of 5 washing machines in Hostel A are out of order.', 'Hostel', 'In Progress', 65, 'Hostel Warden', '2026-11-30'),
+  ('Bus schedule not followed', 'The 8:30 AM bus from the station is consistently 15 mins late.', 'Transport', 'Open', 95, null, '2026-12-07')
 on conflict do nothing;
 

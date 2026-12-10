@@ -1,0 +1,8 @@
+{
+  "name": "CampusOS — Smart College Discovery & Campus Platform",
+  "description": "Discover, Verify, Engage, and Grow your college experience with AI-powered insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

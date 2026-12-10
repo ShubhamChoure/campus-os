@@ -1,7 +1,17 @@
+import {
+  MAHARASHTRA_EXPANSION_COLLEGES,
+  enrichMaharashtraCollege,
+  type MaharashtraRegion,
+} from './maharashtra-colleges';
+
 export interface College {
   id: string;
+  dteCode?: string;
   name: string;
   city: string;
+  district?: string;
+  region?: MaharashtraRegion;
+  university?: string;
   type: 'Private' | 'Government' | 'Autonomous';
   branches: string[];
   fees: number; // annual in INR
@@ -71,6 +81,7 @@ export interface Event {
 
 export interface Review {
   id: string;
+  collegeId?: string;
   author: string;
   year: string;
   rating: number;
@@ -78,7 +89,40 @@ export interface Review {
   verified: boolean;
 }
 
-export const colleges: College[] = [
+const CORE_DTE_CODES: Record<string, { dteCode: string; district?: string; university?: string }> = {
+  coep: { dteCode: '6006', district: 'Pune', university: 'Autonomous / National / Deemed University' },
+  vjti: { dteCode: '3012', district: 'Mumbai', university: 'University of Mumbai' },
+  pict: { dteCode: '6271', district: 'Pune', university: 'Savitribai Phule Pune University (SPPU)' },
+  'mit-wpu': { dteCode: '6147', district: 'Pune', university: 'Autonomous / National / Deemed University' },
+  vit: { dteCode: '6273', district: 'Pune', university: 'Savitribai Phule Pune University (SPPU)' },
+  walchand: { dteCode: '6007', district: 'Sangli', university: 'Shivaji University, Kolhapur' },
+  rait: { dteCode: '3189', district: 'Thane', university: 'Autonomous / National / Deemed University' },
+  gcoen: { dteCode: '4004', district: 'Nagpur', university: 'Rashtrasant Tukadoji Maharaj Nagpur University (RTMNU)' },
+  'vnit-nagpur': { dteCode: '4001', district: 'Nagpur', university: 'Autonomous / National / Deemed University' },
+  'ict-mumbai': { dteCode: '3036', district: 'Mumbai', university: 'Autonomous / National / Deemed University' },
+  'spit-mumbai': { dteCode: '3215', district: 'Mumbai Suburban', university: 'University of Mumbai' },
+  'djsce-mumbai': { dteCode: '3199', district: 'Mumbai Suburban', university: 'University of Mumbai' },
+  'pccoe-pune': { dteCode: '6175', district: 'Pune', university: 'Savitribai Phule Pune University (SPPU)' },
+  'cummins-pune': { dteCode: '6276', district: 'Pune', university: 'Savitribai Phule Pune University (SPPU)' },
+  'kjsce-mumbai': { dteCode: '3181', district: 'Mumbai Suburban', university: 'Autonomous / National / Deemed University' },
+  'rcoem-nagpur': { dteCode: '4115', district: 'Nagpur', university: 'Autonomous / National / Deemed University' },
+  'geca-aurangabad': { dteCode: '2008', district: 'Chhatrapati Sambhajinagar', university: 'Dr. Babasaheb Ambedkar Marathwada University (Dr. BAMU)' },
+  'gcoea-amravati': { dteCode: '1002', district: 'Amravati', university: 'Sant Gadge Baba Amravati University (SGBAU)' },
+  'sggs-nanded': { dteCode: '2020', district: 'Nanded', university: 'Swami Ramanand Teerth Marathwada University (SRTMUN)' },
+  'dypcoe-akurdi': { dteCode: '6272', district: 'Pune', university: 'Savitribai Phule Pune University (SPPU)' },
+  'ycce-nagpur': { dteCode: '4167', district: 'Nagpur', university: 'Rashtrasant Tukadoji Maharaj Nagpur University (RTMNU)' },
+  'kkwagh-nashik': { dteCode: '5121', district: 'Nashik', university: 'Savitribai Phule Pune University (SPPU)' },
+  'tsec-mumbai': { dteCode: '3182', district: 'Mumbai Suburban', university: 'University of Mumbai' },
+  'crce-mumbai': { dteCode: '3184', district: 'Mumbai Suburban', university: 'University of Mumbai' },
+  'fcrit-navimumbai': { dteCode: '3194', district: 'Thane', university: 'University of Mumbai' },
+  'scoe-pune': { dteCode: '6177', district: 'Pune', university: 'Savitribai Phule Pune University (SPPU)' },
+  'kit-kolhapur': { dteCode: '6267', district: 'Kolhapur', university: 'Shivaji University, Kolhapur' },
+  'terna-navimumbai': { dteCode: '3190', district: 'Thane', university: 'University of Mumbai' },
+  'sit-lonavala': { dteCode: '6185', district: 'Pune', university: 'Savitribai Phule Pune University (SPPU)' },
+  'aissms-pune': { dteCode: '6278', district: 'Pune', university: 'Savitribai Phule Pune University (SPPU)' },
+};
+
+const coreColleges: College[] = [
   {
     id: 'coep',
     name: 'COEP Technological University',
@@ -686,6 +730,16 @@ export const colleges: College[] = [
   }
 ];
 
+export const colleges: College[] = [
+  ...coreColleges.map((c) =>
+    enrichMaharashtraCollege({
+      ...c,
+      ...(CORE_DTE_CODES[c.id] ?? {}),
+    })
+  ),
+  ...MAHARASHTRA_EXPANSION_COLLEGES,
+];
+
 export const clubs: Club[] = [
   {
     id: 'c1',
@@ -941,6 +995,7 @@ export const events: Event[] = [
 export const reviews: Review[] = [
   {
     id: 'r1',
+    collegeId: 'coep',
     author: 'Rahul S.',
     year: 'Final Year, CS',
     rating: 5,
@@ -949,6 +1004,7 @@ export const reviews: Review[] = [
   },
   {
     id: 'r2',
+    collegeId: 'vjti',
     author: 'Priya M.',
     year: '3rd Year, IT',
     rating: 4,
@@ -957,6 +1013,7 @@ export const reviews: Review[] = [
   },
   {
     id: 'r3',
+    collegeId: 'coep',
     author: 'Amit K.',
     year: 'Alumni, 2022',
     rating: 4.5,
@@ -965,6 +1022,7 @@ export const reviews: Review[] = [
   },
   {
     id: 'r4',
+    collegeId: 'pict',
     author: 'Neha J.',
     year: '2nd Year, ENTC',
     rating: 3.5,
@@ -973,6 +1031,7 @@ export const reviews: Review[] = [
   },
   {
     id: 'r5',
+    collegeId: 'vjti',
     author: 'Rohan P.',
     year: 'Final Year, Mech',
     rating: 4,
@@ -981,6 +1040,7 @@ export const reviews: Review[] = [
   },
   {
     id: 'r6',
+    collegeId: 'spit',
     author: 'Sneha D.',
     year: '3rd Year, CS',
     rating: 5,
@@ -989,6 +1049,7 @@ export const reviews: Review[] = [
   },
   {
     id: 'r7',
+    collegeId: 'coep',
     author: 'Vikram B.',
     year: '1st Year, Civil',
     rating: 4,
@@ -997,6 +1058,7 @@ export const reviews: Review[] = [
   },
   {
     id: 'r8',
+    collegeId: 'pict',
     author: 'Anjali T.',
     year: 'Alumni, 2021',
     rating: 4.5,

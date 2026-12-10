@@ -1,137 +1,219 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { GraduationCap, Search, BarChart3, Shield, LayoutDashboard, LogIn, LogOut, Menu, X } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { GraduationCap, Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { supabase, useUser, displayName } from '@/lib/db';
+import {
+  useUser,
+  useWorkspace,
+  displayName,
+  signOutAndResetSession,
+  resolveCollegeIdFromName,
+} from '@/lib/db';
+import { colleges as demoColleges } from '@/lib/data';
+import {
+  ALL_ROLES,
+  ROLE_META,
+  getRoleHomeRoute,
+  getTopNavLinksForRole,
+  type UserRole,
+} from '@/lib/roles';
+import { clearPreviewRole, useActiveRole } from '@/lib/role-store';
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user } = useUser();
-  const signOut = async () => {
-    await supabase().auth.signOut();
-    window.location.assign('/');
+  const workspace = useWorkspace();
+  const { role, canSwitchPreview, setRole } = useActiveRole();
+
+  const activeCollegeId = resolveCollegeIdFromName(
+    workspace.profile.college,
+    [...workspace.customColleges, ...demoColleges]
+  );
+  const navLinks = getTopNavLinksForRole(role, activeCollegeId);
+
+  const handleRoleSwitch = (nextRole: UserRole) => {
+    setRole(nextRole);
+    setMobileMenuOpen(false);
+    router.push(getRoleHomeRoute(nextRole));
   };
 
-  const navLinks = [
-    { name: 'Explore Colleges', href: '/discover', icon: Search },
-    { name: 'Compare', href: '/compare', icon: BarChart3 },
-    { name: 'Reality Check', href: '/college/coep/reality-check', icon: Shield },
-  ];
+  const signOut = async () => {
+    clearPreviewRole();
+    await signOutAndResetSession();
+    setMobileMenuOpen(false);
+    router.push('/');
+    router.refresh();
+  };
 
-  const isActive = (path: string) => pathname.startsWith(path);
+  const isActive = (path: string) => {
+    if (path.startsWith('/college/')) return pathname.startsWith('/college/');
+    if (path === '/dashboard') {
+      const studentSubRoutes = [
+        '/dashboard',
+        '/academics',
+        '/placements',
+        '/projects',
+        '/clubs',
+        '/learn-and-earn',
+        '/marketplace',
+        '/services',
+        '/profile',
+        ...(role === 'student' ? ['/voice', '/forms', '/documents', '/notifications'] : []),
+        ...(role === 'prospective' ? ['/notifications'] : []),
+      ];
+      return studentSubRoutes.some((p) => pathname.startsWith(p));
+    }
+    return pathname.startsWith(path);
+  };
 
   return (
-    <nav className="bg-white border-b border-slate-200 sticky top-0 z-50">
+    <header className="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex">
-            <Link href="/" className="flex-shrink-0 flex items-center gap-2 group">
-              <GraduationCap className="h-8 w-8 text-blue-600 group-hover:scale-110 transition-transform" />
-              <span className="font-bold text-xl tracking-tight text-slate-900">CampusOS</span>
-            </Link>
-            <div className="hidden sm:ml-8 sm:flex sm:space-x-8">
-              {navLinks.map((link) => (
+        <div className="flex items-center justify-between gap-6 h-16">
+          {/* Zone 1: Brand wordmark */}
+          <Link href="/" className="flex items-center gap-2 whitespace-nowrap shrink-0 group">
+            <GraduationCap className="h-7 w-7 text-blue-600 transition-transform group-hover:scale-105" />
+            <span className="font-bold text-lg tracking-tight text-slate-900">CampusOS</span>
+          </Link>
+
+          {/* Zone 2: Clean role-aware single-line text nav links */}
+          <nav className="hidden lg:flex items-center gap-6" aria-label="Primary">
+            {navLinks.map((link) => {
+              const active = isActive(link.href);
+              return (
                 <Link
-                  key={link.name}
+                  key={`${role}-${link.name}`}
                   href={link.href}
-                  className={`inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors ${
-                    isActive(link.href)
-                      ? 'border-blue-500 text-slate-900'
-                      : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700'
+                  className={`text-sm font-medium whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
+                    active
+                      ? 'border-blue-600 text-slate-900'
+                      : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                   }`}
                 >
-                  <link.icon className="h-4 w-4 mr-2" />
                   {link.name}
                 </Link>
-              ))}
-            </div>
-          </div>
-          
-          <div className="hidden sm:ml-6 sm:flex sm:items-center sm:space-x-4">
-            <Link 
-              href="/dashboard"
-              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 transition-colors"
-            >
-              <LayoutDashboard className="h-4 w-4 mr-2" />
-              Dashboard
-            </Link>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: Role context + Sign in / Sign out */}
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+            {canSwitchPreview ? (
+              <select
+                aria-label="Switch active role view"
+                value={role}
+                onChange={(e) => handleRoleSwitch(e.target.value as UserRole)}
+                className="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                {ALL_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    Role: {ROLE_META[r].shortLabel}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
+                {ROLE_META[role].shortLabel}
+              </span>
+            )}
+
             {user ? (
-              <button onClick={signOut} title={user.email ?? ''} className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-sm">
-                <LogOut className="h-4 w-4 mr-2" />
+              <button
+                type="button"
+                onClick={signOut}
+                title={user.email ?? ''}
+                className="cursor-pointer px-3.5 py-2 text-sm font-medium rounded-lg text-white bg-slate-900 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+              >
                 Sign out ({displayName(user)})
               </button>
             ) : (
-              <Link href="/login" className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-sm">
-                <LogIn className="h-4 w-4 mr-2" />
-                Login
+              <Link
+                href="/login"
+                className="px-4 py-2 text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
+              >
+                Sign in
               </Link>
             )}
           </div>
 
-          <div className="flex items-center sm:hidden">
+          <div className="flex items-center lg:hidden">
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-md text-slate-400 hover:text-slate-500 hover:bg-slate-100"
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              className="inline-flex items-center justify-center p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             >
-              <span className="sr-only">Open main menu</span>
-              {mobileMenuOpen ? (
-                <X className="block h-6 w-6" aria-hidden="true" />
-              ) : (
-                <Menu className="block h-6 w-6" aria-hidden="true" />
-              )}
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="sm:hidden bg-white border-b border-slate-200">
-          <div className="pt-2 pb-3 space-y-1">
+        <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-3 space-y-2">
+          {canSwitchPreview && (
+            <div className="pb-2 border-b border-slate-100">
+              <label htmlFor="mobile-role-select" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                Active Role View
+              </label>
+              <select
+                id="mobile-role-select"
+                value={role}
+                onChange={(e) => handleRoleSwitch(e.target.value as UserRole)}
+                className="w-full text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"
+              >
+                {ALL_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {ROLE_META[r].label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="space-y-1">
             {navLinks.map((link) => (
               <Link
-                key={link.name}
+                key={`${role}-${link.name}`}
                 href={link.href}
-                className={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium ${
-                  isActive(link.href)
-                    ? 'bg-blue-50 border-blue-500 text-blue-700'
-                    : 'border-transparent text-slate-500 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700'
-                }`}
                 onClick={() => setMobileMenuOpen(false)}
+                className={`block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  isActive(link.href)
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
               >
-                <div className="flex items-center">
-                  <link.icon className="h-5 w-5 mr-3" />
-                  {link.name}
-                </div>
+                {link.name}
               </Link>
             ))}
           </div>
-          <div className="pt-4 pb-4 border-t border-slate-200 px-4 space-y-2">
-            <Link
-              href="/dashboard"
-              className="flex w-full items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-base font-medium text-blue-700 bg-blue-100 hover:bg-blue-200"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <LayoutDashboard className="h-5 w-5 mr-2" />
-              Dashboard
-            </Link>
+
+          <div className="pt-2 border-t border-slate-100">
             {user ? (
-              <button onClick={signOut} title={user.email ?? ''} className="flex w-full items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-blue-600 hover:bg-blue-700">
-                <LogOut className="h-5 w-5 mr-2" />
-                Sign out ({displayName(user)})
+              <button
+                type="button"
+                onClick={signOut}
+                className="w-full px-4 py-2.5 rounded-lg text-sm font-medium text-white bg-slate-900 hover:bg-slate-800"
+              >
+                Sign out ({displayName(user)} · {ROLE_META[role].shortLabel})
               </button>
             ) : (
-              <Link href="/login" className="flex w-full items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-blue-600 hover:bg-blue-700" onClick={() => setMobileMenuOpen(false)}>
-                <LogIn className="h-5 w-5 mr-2" />
-                Login
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block text-center w-full px-4 py-2.5 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
+              >
+                Sign in / Switch Portal
               </Link>
             )}
           </div>
         </div>
       )}
-    </nav>
+    </header>
   );
 }
