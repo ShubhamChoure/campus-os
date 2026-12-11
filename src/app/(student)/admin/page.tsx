@@ -53,7 +53,7 @@ const FUTURE_LINKS: Record<string, { href: string; cta: string }> = {
   'fs-smart': { href: '/services', cta: 'Open Smart Campus IoT' },
   'fs-mkt': { href: '/marketplace', cta: 'Open Campus Marketplace' },
   'fs-health': { href: '/services', cta: 'Open Health & Welfare' },
-  'fs-plat': { href: '/admin', cta: 'Manage Multi-Tenant Platform' },
+  'fs-plat': { href: '/admin', cta: 'Manage All Colleges' },
 };
 
 function downloadFile(filename: string, content: string, mime: string) {
@@ -217,13 +217,13 @@ export default function AdminAndPlatformPage() {
         <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 pb-6">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
-              Institutional Governance &amp; Multi-Tenant Platform
+              College &amp; Platform Management
             </p>
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 mt-1">
-              Admin Console &amp; Platform Analytics
+              Admin Console &amp; Analytics
             </h1>
             <p className="text-slate-600 mt-1 text-sm">
-              Department analytics, college administration approvals, super-admin institution verification, and audit logs.
+              Department metrics, pending approvals, college verification, and activity logs.
             </p>
           </div>
 
@@ -278,11 +278,11 @@ export default function AdminAndPlatformPage() {
             </p>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-4">
-            <p className="text-xs font-medium text-slate-500">No-Dues Compliance</p>
+            <p className="text-xs font-medium text-slate-500">No-Dues Completed</p>
             <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
               {noDues.percent}%
             </p>
-            <p className="text-xs text-slate-500 mt-1 font-mono">{ops.auditLogs.length} audit events</p>
+            <p className="text-xs text-slate-500 mt-1 font-mono">{ops.auditLogs.length} activity logs</p>
           </div>
         </section>
 
@@ -295,7 +295,7 @@ export default function AdminAndPlatformPage() {
                   <BarChart3 className="h-5 w-5 text-blue-600" />
                   <div>
                     <h2 className="text-base font-bold text-slate-900">Department Placement vs Attendance (%)</h2>
-                    <p className="text-xs text-slate-500">AY 2026-27 institutional cohort analytics</p>
+                    <p className="text-xs text-slate-500">AY 2026-27 department summary</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 text-xs text-slate-600">
@@ -350,7 +350,7 @@ export default function AdminAndPlatformPage() {
 
             <section className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between gap-4">
               <div className="space-y-4">
-                <h2 className="text-base font-bold text-slate-900">Operational SLA &amp; Reports</h2>
+                <h2 className="text-base font-bold text-slate-900">Daily Operations &amp; Reports</h2>
                 <div className="divide-y divide-slate-100 text-sm">
                   <div className="py-2.5 flex justify-between">
                     <span className="text-slate-600">Certificates Issued / Vault</span>
@@ -485,10 +485,10 @@ export default function AdminAndPlatformPage() {
                   <ShieldCheck className="h-5 w-5 text-blue-600" />
                   <div>
                     <h2 className="text-base font-bold text-slate-900">
-                      Multi-Institution Tenant Registry &amp; Verification ({filteredInstitutions.length} of {mergedInstitutions.length})
+                      All Colleges &amp; Feature Controls ({filteredInstitutions.length} of {mergedInstitutions.length})
                     </h2>
                     <p className="text-xs text-slate-500">
-                      Live Maharashtra DTE catalog governance — toggle campus verification and module flags for any onboarded institution.
+                      Turn verification and campus features on or off for any Maharashtra college.
                     </p>
                   </div>
                 </div>

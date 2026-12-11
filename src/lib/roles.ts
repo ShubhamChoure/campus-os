@@ -217,7 +217,7 @@ export function getSidebarGroupsForRole(role: UserRole): NavGroupSpec[] {
             { name: 'Admin Console', href: '/admin', iconKey: 'admin' },
             { name: 'Forms & Approvals', href: '/forms', iconKey: 'forms' },
             { name: 'Broadcast Circulars', href: '/notifications', iconKey: 'notifications', badge: true },
-            { name: 'Campus Voice Triage', href: '/voice', iconKey: 'voice' },
+            { name: 'Campus Issues', href: '/voice', iconKey: 'voice' },
           ],
         },
         {
@@ -326,7 +326,7 @@ const ROUTE_ALLOWED_ROLES: Array<{ prefix: string; roles: UserRole[]; title: str
   { prefix: '/projects', roles: ['student', 'college_admin', 'super_admin'], title: 'Capstone & Internship Workspace' },
   { prefix: '/documents', roles: ['student', 'guardian', 'college_admin', 'super_admin'], title: 'Certificates, No-Dues & Fees' },
   { prefix: '/clubs', roles: ['student', 'college_admin', 'super_admin'], title: 'Campus Clubs & Societies' },
-  { prefix: '/voice', roles: ['student', 'college_admin', 'super_admin'], title: 'Campus Voice & Issue Triage' },
+  { prefix: '/voice', roles: ['student', 'college_admin', 'super_admin'], title: 'Campus Voice & Issues' },
   { prefix: '/learn-and-earn', roles: ['student', 'college_admin', 'super_admin'], title: 'Learn & Earn Opportunities' },
   { prefix: '/marketplace', roles: ['student', 'college_admin', 'super_admin'], title: 'Peer Marketplace & Hackathon Teams' },
   { prefix: '/services', roles: ['student', 'college_admin', 'super_admin'], title: 'Campus Services, Alumni & Safety' },

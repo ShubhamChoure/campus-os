@@ -133,11 +133,11 @@ export default function VoicePage() {
         setCategory(json.data.category);
       } else {
         setClassification(null);
-        setMessage({ ok: false, text: json.error ?? 'Smart Triage is unavailable right now.' });
+        setMessage({ ok: false, text: json.error ?? 'Auto-categorize is unavailable right now.' });
       }
     } catch {
       setClassification(null);
-      setMessage({ ok: false, text: 'Could not reach Smart Triage. Select a category manually and submit.' });
+      setMessage({ ok: false, text: 'Could not auto-categorize right now. Select a category manually and submit.' });
     } finally {
       setClassifying(false);
     }
@@ -182,7 +182,7 @@ export default function VoicePage() {
           <form onSubmit={handleSubmit} className="bg-white p-6 rounded-xl border border-slate-200 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h2 className="text-lg font-bold text-slate-900">Report a Campus Issue</h2>
-              <span className="text-xs text-slate-500">Select a category or run Smart Triage</span>
+              <span className="text-xs text-slate-500">Pick a category or use Auto-Categorize</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -241,7 +241,7 @@ export default function VoicePage() {
                 className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-2 disabled:opacity-50 transition-colors"
               >
                 {classifying ? <Loader2 className="w-4 h-4 animate-spin" /> : <Tag className="w-4 h-4" />}
-                Smart Triage
+                Auto-Categorize
               </button>
 
               {classification && (

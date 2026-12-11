@@ -368,7 +368,7 @@ function RealityCheckContent({ collegeId }: { collegeId: string }) {
                 </p>
               </div>
               <div className="p-4 rounded-lg bg-slate-50 border border-slate-100">
-                <p className="text-xs text-slate-500">4-Year Tuition ROI</p>
+                <p className="text-xs text-slate-500">Fee Value (4-Yr ROI)</p>
                 <p className="font-mono tabular-nums text-xl font-bold text-emerald-700 mt-1">
                   {roi}x
                 </p>
@@ -377,16 +377,16 @@ function RealityCheckContent({ collegeId }: { collegeId: string }) {
                 </p>
               </div>
               <div className="p-4 rounded-lg bg-slate-50 border border-slate-100">
-                <p className="text-xs text-slate-500">Student : Faculty</p>
+                <p className="text-xs text-slate-500">Students per Teacher</p>
                 <p className="font-mono tabular-nums text-xl font-bold text-slate-900 mt-1">
                   {ratio} : 1
                 </p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  {college.studentCount.toLocaleString('en-IN')} students · {college.facultyCount} faculty
+                  {college.studentCount.toLocaleString('en-IN')} students · {college.facultyCount} teachers
                 </p>
               </div>
               <div className="p-4 rounded-lg bg-slate-50 border border-slate-100">
-                <p className="text-xs text-slate-500">Campus Footprint</p>
+                <p className="text-xs text-slate-500">Campus Size</p>
                 <p className="font-mono tabular-nums text-xl font-bold text-slate-900 mt-1">
                   {college.campusSize}
                 </p>
@@ -460,7 +460,7 @@ function RealityCheckContent({ collegeId }: { collegeId: string }) {
 
               {aiAnalysis.claimsVsReality && aiAnalysis.claimsVsReality.length > 0 && (
                 <div className="pt-4 border-t border-slate-100 space-y-3">
-                  <h3 className="font-bold text-slate-900 text-sm">Claims vs. Ground Truth</h3>
+                  <h3 className="font-bold text-slate-900 text-sm">College Claims vs. Reality</h3>
                   <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg">
                     {aiAnalysis.claimsVsReality.map((item, idx) => (
                       <div key={idx} className="p-3.5 grid grid-cols-1 md:grid-cols-3 gap-2 text-sm">
@@ -477,15 +477,15 @@ function RealityCheckContent({ collegeId }: { collegeId: string }) {
             </div>
           )}
 
-          {/* Quantitative Placement Trend & 4-Year TCO Payback Simulator */}
+          {/* Quantitative Placement Trend & 4-Year Cost Calculator */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <section className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
               <div>
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-blue-600" /> 4-Year Placement Trajectory (2022–2025)
+                  <TrendingUp className="w-4 h-4 text-blue-600" /> 4-Year Placement Trend (2022–2025)
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Historical average package progression (LPA) and campus placement rate.
+                  Past average salary packages (LPA) and percentage of students placed.
                 </p>
               </div>
               <PlacementTrendChart data={trendSeries} collegeName={college.name} />
@@ -508,10 +508,10 @@ function RealityCheckContent({ collegeId }: { collegeId: string }) {
             <section className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
               <div>
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <Calculator className="w-4 h-4 text-emerald-600" /> 4-Year Total Cost &amp; Break-Even Simulator
+                  <Calculator className="w-4 h-4 text-emerald-600" /> 4-Year Total Cost &amp; Fee Recovery Calculator
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Model tuition waivers (EBC/OBC/TFWS) and hostel costs to estimate post-graduation payback.
+                  Include scholarships (EBC/OBC/TFWS) and hostel fees to see how fast you can recover your total college cost.
                 </p>
               </div>
 
@@ -554,7 +554,7 @@ function RealityCheckContent({ collegeId }: { collegeId: string }) {
 
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-100">
-                    <p className="text-xs text-slate-500">4-Year Total Outflow</p>
+                    <p className="text-xs text-slate-500">Total 4-Year Cost</p>
                     <p className="font-mono tabular-nums text-lg font-bold text-slate-900 mt-0.5">
                       ₹{(tco.fourYearTotalOutflow / 100000).toFixed(2)} L
                     </p>
@@ -564,12 +564,12 @@ function RealityCheckContent({ collegeId }: { collegeId: string }) {
                     </p>
                   </div>
                   <div className="p-3.5 rounded-lg bg-emerald-50/70 border border-emerald-100">
-                    <p className="text-xs text-emerald-800">Estimated Payback</p>
+                    <p className="text-xs text-emerald-800">Time to Recover Fees</p>
                     <p className="font-mono tabular-nums text-lg font-bold text-emerald-700 mt-0.5">
                       {tco.paybackMonths} months
                     </p>
                     <p className="text-[11px] text-emerald-700 font-mono tabular-nums">
-                      Net 4-Yr ROI: {tco.netRoiRatio}x
+                      Fee Value (ROI): {tco.netRoiRatio}x
                     </p>
                   </div>
                 </div>

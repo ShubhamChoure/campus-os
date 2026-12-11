@@ -193,11 +193,11 @@ function CompareContent() {
   };
 
   const weightFields: Array<{ key: keyof DecisionWeights; label: string }> = [
-    { key: 'placements', label: 'Placements & Package' },
-    { key: 'roi', label: '4-Year Tuition ROI' },
-    { key: 'reality', label: 'Verified Reality Score' },
-    { key: 'faculty', label: 'Student : Faculty Ratio' },
-    { key: 'campus', label: 'Campus Footprint' },
+    { key: 'placements', label: 'Placements & Salary' },
+    { key: 'roi', label: 'Fee Value (4-Yr ROI)' },
+    { key: 'reality', label: 'Student Reality Score' },
+    { key: 'faculty', label: 'Students per Teacher' },
+    { key: 'campus', label: 'Campus Size (Acres)' },
   ];
 
   return (
@@ -208,7 +208,7 @@ function CompareContent() {
             <div>
               <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Compare Colleges</h1>
               <p className="text-slate-600 mt-1">
-                Evaluate placements, 4-year tuition ROI, weighted multi-criteria scores, and campus reality side by side.
+                Compare placements, fee value, your custom priorities, and real student feedback side by side.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -239,15 +239,15 @@ function CompareContent() {
             </div>
           </div>
 
-          {/* Weighted Decision Matrix & Radar Chart */}
+          {/* Custom Priority Score & Radar Chart */}
           <section className="bg-white rounded-xl border border-slate-200 p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
               <div>
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <SlidersHorizontal className="w-4 h-4 text-blue-600" /> Weighted Multi-Criteria Decision Matrix
+                  <SlidersHorizontal className="w-4 h-4 text-blue-600" /> Custom Priority Score
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Adjust priority weights to compute a normalized composite score (0–100) across five campus dimensions.
+                  Adjust the sliders below based on what matters most to you to get an overall score (out of 100) for each college.
                 </p>
               </div>
               <button
@@ -478,7 +478,7 @@ function CompareContent() {
               )}
 
               {renderMetricRow(
-                '4-Year Tuition ROI',
+                'Fee Value (4-Yr ROI)',
                 <TrendingUp className="w-4 h-4 text-slate-400" />,
                 selectedColleges.map((c) => calculateRoiScore(c.fees, c.avgPackage)),
                 (_c, v) => `${v}x`,
@@ -486,7 +486,7 @@ function CompareContent() {
               )}
 
               {renderMetricRow(
-                'Student : Faculty',
+                'Students per Teacher',
                 <Users className="w-4 h-4 text-slate-400" />,
                 selectedColleges.map((c) =>
                   calculateStudentFacultyRatio(c.studentCount, c.facultyCount)
