@@ -189,7 +189,7 @@ export default function CampusAssistant() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={open ? 'Close Smart Nexus AI' : 'Open Smart Nexus AI'}
-        className="fixed bottom-5 right-5 z-[9999] cursor-pointer flex items-center gap-2 rounded-full bg-slate-900 hover:bg-blue-600 px-4 py-3 text-white text-sm font-semibold shadow-lg transition-colors"
+        className="fixed bottom-4 right-4 z-[9999] cursor-pointer flex items-center gap-2 rounded-full bg-slate-900 hover:bg-blue-600 px-3.5 py-2.5 text-white text-xs font-semibold shadow-lg transition-colors"
       >
         {open ? <X className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
         <span className="hidden sm:inline whitespace-nowrap">{open ? 'Close' : 'Smart Nexus AI'}</span>

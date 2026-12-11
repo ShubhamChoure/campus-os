@@ -166,6 +166,9 @@ function DiscoverPageContent() {
     setNotice(null);
     setResults(null);
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 16000);
+
     try {
       const response = await fetch('/api/ai/recommend', {
         method: 'POST',
@@ -177,12 +180,13 @@ function DiscoverPageContent() {
           city: form.location,
           budget: form.budget,
         }),
+        signal: controller.signal,
       });
 
       if (!response.ok) throw new Error('API Error');
       const json = (await response.json()) as { success?: boolean; data?: CollegeRecommendation[] };
 
-      if (json.success && Array.isArray(json.data)) {
+      if (json.success && Array.isArray(json.data) && json.data.length > 0) {
         setResults(groupRecommendations(json.data));
       } else {
         throw new Error('Invalid format');
@@ -191,10 +195,10 @@ function DiscoverPageContent() {
       setNotice(
         `Showing smart ${form.category} percentile & ROI matches from the Maharashtra DTE CAP catalog.`
       );
-      const fallback = await getColleges();
+      const fallback = catalog.length > 0 ? catalog : demoColleges;
       setResults(
         filterFallbackColleges(fallback, {
-          percentile: activePercentile,
+          percentile: String(validPct),
           category: form.category,
           location: form.location,
           branch: form.branch,
@@ -202,6 +206,7 @@ function DiscoverPageContent() {
         })
       );
     } finally {
+      clearTimeout(timer);
       setLoading(false);
     }
   };

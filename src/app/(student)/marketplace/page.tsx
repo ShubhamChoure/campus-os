@@ -79,7 +79,7 @@ export default function MarketplaceAndCollaborationPage() {
     <div className="flex-1 px-4 py-8 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto space-y-6">
         <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 pb-6">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
               Peer-to-Peer Campus Exchange
             </p>
@@ -91,11 +91,11 @@ export default function MarketplaceAndCollaborationPage() {
             </p>
           </div>
 
-          <div className="inline-flex flex-wrap max-w-full rounded-lg border border-slate-200 bg-white p-1 self-start">
+          <div className="inline-flex flex-nowrap shrink-0 max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-white p-1 self-start lg:self-end">
             <button
               type="button"
               onClick={() => setTab('marketplace')}
-              className={`px-3.5 py-2 rounded-md text-sm font-medium transition-colors ${
+              className={`px-3.5 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                 tab === 'marketplace' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -104,7 +104,7 @@ export default function MarketplaceAndCollaborationPage() {
             <button
               type="button"
               onClick={() => setTab('hackathons')}
-              className={`px-3.5 py-2 rounded-md text-sm font-medium transition-colors ${
+              className={`px-3.5 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                 tab === 'hackathons' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >

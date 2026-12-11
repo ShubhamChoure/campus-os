@@ -8,6 +8,7 @@ import {
   Bookmark,
   BookOpenCheck,
   Check,
+  FileCheck2,
   Plus,
   Scale,
   Target,
@@ -29,7 +30,7 @@ import {
   useWorkspace,
 } from '@/lib/db';
 import { calculateRoiScore, getGreetingForHour } from '@/lib/helpers';
-import { useCampusOps } from '@/lib/campus-store';
+import { filterNotificationsForRole, useCampusOps } from '@/lib/campus-store';
 import { calculateNoDuesProgress, computeWorkflowMetrics } from '@/lib/campus-ops';
 import { canManageAdminApprovals } from '@/lib/roles';
 import { useActiveRole } from '@/lib/role-store';
@@ -72,10 +73,12 @@ export default function DashboardPage() {
         }`
       : '/compare';
 
+  const noDuesProgress = calculateNoDuesProgress(ops.noDues);
+
   const stats = [
     { label: 'Live CGPA', value: cgpaSummary.cgpa.toFixed(2), href: '/academics', icon: BookOpenCheck, accent: 'text-blue-600' },
     { label: 'Placement Prep', value: `${prepPct}%`, href: '/placements', icon: Target, accent: 'text-emerald-600' },
-    { label: 'CAP Options', value: workspace.capOptionForm.length, href: '/cap-predictor', icon: Bookmark, accent: 'text-indigo-600' },
+    { label: 'No-Dues Cleared', value: `${noDuesProgress.cleared}/${noDuesProgress.total}`, href: '/documents', icon: FileCheck2, accent: 'text-indigo-600' },
     { label: 'My Clubs · Issues', value: `${myClubs.size} / ${openIssues}`, href: '/clubs', icon: Users, accent: 'text-amber-600' },
   ];
 
@@ -86,7 +89,7 @@ export default function DashboardPage() {
   };
 
   if (role === 'prospective') {
-    const unreadAlerts = ops.notifications.filter((n) => !n.read).length;
+    const unreadAlerts = filterNotificationsForRole(ops.notifications, 'prospective').filter((n) => !n.read).length;
     return (
       <div className="px-4 py-8 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-8">

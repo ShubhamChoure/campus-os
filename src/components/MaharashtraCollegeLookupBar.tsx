@@ -85,51 +85,55 @@ export default function MaharashtraCollegeLookupBar({
         </div>
       </div>
 
-      <form onSubmit={handleLookup} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="College name (e.g. G.H. Raisoni Jalgaon, MIT ADT Pune…)"
-          aria-label="Maharashtra college name to look up"
-          className="sm:col-span-5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <input
-          type="text"
-          value={dteCode}
-          onChange={(e) => setDteCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
-          placeholder="DTE Code (optional)"
-          aria-label="Optional 4-digit DTE code"
-          className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-mono tabular-nums text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <select
-          value={district}
-          onChange={(e) => setDistrict(e.target.value)}
-          aria-label="Maharashtra district"
-          className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="">Any District</option>
-          {MAHARASHTRA_DISTRICTS.map((d) => (
-            <option key={d} value={d}>
-              {d}
-            </option>
-          ))}
-        </select>
-        <button
-          type="submit"
-          disabled={loading}
-          className="sm:col-span-3 inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 px-4 py-2 text-sm font-semibold text-white transition-colors whitespace-nowrap"
-        >
-          {loading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" /> Looking up…
-            </>
-          ) : (
-            <>
-              <Plus className="h-4 w-4" /> Look Up &amp; Add
-            </>
-          )}
-        </button>
+      <form onSubmit={handleLookup} className="space-y-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="College name (e.g. G.H. Raisoni Jalgaon, MIT ADT Pune…)"
+            aria-label="Maharashtra college name to look up"
+            className="sm:col-span-6 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <input
+            type="text"
+            value={dteCode}
+            onChange={(e) => setDteCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
+            placeholder="DTE Code (optional)"
+            aria-label="Optional 4-digit DTE code"
+            className="sm:col-span-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-mono tabular-nums text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <select
+            value={district}
+            onChange={(e) => setDistrict(e.target.value)}
+            aria-label="Maharashtra district"
+            className="sm:col-span-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="">Any District</option>
+            {MAHARASHTRA_DISTRICTS.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex items-center justify-start">
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 px-4 py-2 text-sm font-semibold text-white transition-colors whitespace-nowrap"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" /> Looking up…
+              </>
+            ) : (
+              <>
+                <Plus className="h-4 w-4" /> Look Up &amp; Add
+              </>
+            )}
+          </button>
+        </div>
       </form>
 
       {error && <p className="text-xs font-medium text-red-700">{error}</p>}

@@ -116,10 +116,12 @@ export default function LoginPage() {
             },
           });
 
-    setLoading(false);
-
-    if (error) return setMessage({ ok: false, text: error.message });
+    if (error) {
+      setLoading(false);
+      return setMessage({ ok: false, text: error.message });
+    }
     if (mode === 'signup' && !data.session) {
+      setLoading(false);
       return setMessage({
         ok: true,
         text: `Account created for ${meta.label}! Check your email to verify, then sign in.`,
@@ -145,7 +147,7 @@ export default function LoginPage() {
       }
     }
     setPreviewRole(resolvedRole);
-    router.push(getRoleHomeRoute(resolvedRole));
+    router.replace(getRoleHomeRoute(resolvedRole));
     router.refresh();
   };
 

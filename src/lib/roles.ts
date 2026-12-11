@@ -154,7 +154,7 @@ export function getSidebarGroupsForRole(role: UserRole): NavGroupSpec[] {
         {
           label: 'Saved Workspace',
           items: [
-            { name: 'My Shortlist & Events', href: '/dashboard', iconKey: 'dashboard' },
+            { name: 'Shortlist & Events', href: '/dashboard', iconKey: 'dashboard' },
             { name: 'Admission Alerts', href: '/notifications', iconKey: 'notifications', badge: true },
             { name: 'My Profile', href: '/profile', iconKey: 'profile' },
           ],
@@ -169,7 +169,7 @@ export function getSidebarGroupsForRole(role: UserRole): NavGroupSpec[] {
             { name: 'Academics & QR', href: '/academics', iconKey: 'academics' },
             { name: 'Placements', href: '/placements', iconKey: 'placements' },
             { name: 'Docs, Dues & Fees', href: '/documents', iconKey: 'documents' },
-            { name: 'Capstone & Internships', href: '/projects', iconKey: 'projects' },
+            { name: 'Capstone & Interns', href: '/projects', iconKey: 'projects' },
           ],
         },
         {
@@ -196,7 +196,7 @@ export function getSidebarGroupsForRole(role: UserRole): NavGroupSpec[] {
         {
           label: 'Guardian Portal',
           items: [
-            { name: 'Ward Progress & Fees', href: '/guardian', iconKey: 'guardian' },
+            { name: 'Ward Overview', href: '/guardian', iconKey: 'guardian' },
             { name: 'Circulars & Alerts', href: '/notifications', iconKey: 'notifications', badge: true },
             { name: 'Documents & Fees', href: '/documents', iconKey: 'documents' },
           ],
@@ -214,8 +214,8 @@ export function getSidebarGroupsForRole(role: UserRole): NavGroupSpec[] {
         {
           label: 'College Administration',
           items: [
-            { name: 'Admin Console & Queue', href: '/admin', iconKey: 'admin' },
-            { name: 'Form Builder & Approvals', href: '/forms', iconKey: 'forms' },
+            { name: 'Admin Console', href: '/admin', iconKey: 'admin' },
+            { name: 'Forms & Approvals', href: '/forms', iconKey: 'forms' },
             { name: 'Broadcast Circulars', href: '/notifications', iconKey: 'notifications', badge: true },
             { name: 'Campus Voice Triage', href: '/voice', iconKey: 'voice' },
           ],
@@ -224,15 +224,15 @@ export function getSidebarGroupsForRole(role: UserRole): NavGroupSpec[] {
           label: 'Institutional Operations',
           items: [
             { name: 'Overview Dashboard', href: '/dashboard', iconKey: 'dashboard' },
-            { name: 'Academics & Smart QR', href: '/academics', iconKey: 'academics' },
+            { name: 'Academics & QR', href: '/academics', iconKey: 'academics' },
             { name: 'Docs, Dues & Fees', href: '/documents', iconKey: 'documents' },
-            { name: 'Placements Overview', href: '/placements', iconKey: 'placements' },
-            { name: 'Capstone & Internships', href: '/projects', iconKey: 'projects' },
+            { name: 'Placements', href: '/placements', iconKey: 'placements' },
+            { name: 'Capstone & Interns', href: '/projects', iconKey: 'projects' },
             { name: 'Clubs & Events', href: '/clubs', iconKey: 'clubs' },
             { name: 'Learn & Earn', href: '/learn-and-earn', iconKey: 'skills' },
             { name: 'Marketplace & Teams', href: '/marketplace', iconKey: 'marketplace' },
             { name: 'Services & Welfare', href: '/services', iconKey: 'services' },
-            { name: 'Guardian Digest View', href: '/guardian', iconKey: 'guardian' },
+            { name: 'Guardian Digest', href: '/guardian', iconKey: 'guardian' },
           ],
         },
       ];
@@ -241,8 +241,8 @@ export function getSidebarGroupsForRole(role: UserRole): NavGroupSpec[] {
         {
           label: 'Platform Governance',
           items: [
-            { name: 'Super Admin Console', href: '/admin', iconKey: 'admin' },
-            { name: 'Forms & Workflow Engine', href: '/forms', iconKey: 'forms' },
+            { name: 'Platform Console', href: '/admin', iconKey: 'admin' },
+            { name: 'Forms & Workflows', href: '/forms', iconKey: 'forms' },
             { name: 'Global Broadcasts', href: '/notifications', iconKey: 'notifications', badge: true },
             { name: 'Campus Voice Audit', href: '/voice', iconKey: 'voice' },
           ],
@@ -251,7 +251,7 @@ export function getSidebarGroupsForRole(role: UserRole): NavGroupSpec[] {
           label: 'Portal Inspection',
           items: [
             { name: 'Student Overview', href: '/dashboard', iconKey: 'dashboard' },
-            { name: 'Academics & Smart QR', href: '/academics', iconKey: 'academics' },
+            { name: 'Academics & QR', href: '/academics', iconKey: 'academics' },
             { name: 'Placements', href: '/placements', iconKey: 'placements' },
             { name: 'Docs & Verifier', href: '/documents', iconKey: 'documents' },
             { name: 'Capstone & Projects', href: '/projects', iconKey: 'projects' },

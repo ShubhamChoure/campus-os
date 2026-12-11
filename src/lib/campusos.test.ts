@@ -14,7 +14,14 @@ import {
   calculateCgpa,
   calculateAttendanceSafeBuffer,
 } from './capstone-engine';
-import { filterFallbackColleges, calculateRoiScore } from './helpers';
+import {
+  filterFallbackColleges,
+  calculateRoiScore,
+  extractFirstName,
+  getInitials,
+  computeStudentPrn,
+  resolveLinkedWard,
+} from './helpers';
 import { calculateFeeSummary, calculateFeeLinePayable } from './campus-ops';
 import { filterNotificationsForRole, type CampusNotification } from './campus-store';
 import {
@@ -143,22 +150,49 @@ test('Role-based notifications filter out irrelevant alerts for prospective and 
       createdAt: 'Today',
       read: false,
     },
+    {
+      id: '5',
+      category: 'Approvals',
+      title: 'MahaDBT EBC Scholarship Sanctioned',
+      body: '₹35,000 fee concession approved.',
+      channels: ['In-App'],
+      createdAt: 'Yesterday',
+      read: false,
+    },
+    {
+      id: '6',
+      category: 'Events',
+      title: 'MHT-CET 2026 CAP Round 1 Option Form Window Open',
+      body: 'Submit your engineering preferences.',
+      channels: ['In-App'],
+      createdAt: 'Today',
+      read: false,
+    },
+    {
+      id: '7',
+      category: 'Events',
+      title: 'SIH 2026 Internal Round Nominations Closing',
+      body: 'Submit your campus team ID.',
+      channels: ['In-App'],
+      createdAt: 'Today',
+      read: false,
+    },
   ];
 
   const prospective = filterNotificationsForRole(sample, 'prospective');
   assert.deepEqual(
     prospective.map((n) => n.id),
-    ['3', '4']
+    ['3', '4', '6']
   );
 
   const guardian = filterNotificationsForRole(sample, 'guardian');
   assert.deepEqual(
     guardian.map((n) => n.id),
-    ['2', '3', '4']
+    ['2', '3', '4', '5', '7']
   );
 
   const student = filterNotificationsForRole(sample, 'student');
-  assert.equal(student.length, 4);
+  assert.equal(student.length, 7);
 });
 
 test('Role sidebars stay 100% consistent with ROUTE_ALLOWED_ROLES and top nav uses dynamic college ID', () => {
@@ -173,6 +207,10 @@ test('Role sidebars stay 100% consistent with ROUTE_ALLOWED_ROLES and top nav us
           true,
           `Sidebar link ${item.href} is unreachable for role ${role}`
         );
+        assert.ok(
+          item.name.length <= 22,
+          `Sidebar label "${item.name}" is too long and may truncate`
+        );
       }
     }
   }
@@ -181,6 +219,33 @@ test('Role sidebars stay 100% consistent with ROUTE_ALLOWED_ROLES and top nav us
   const reality = topLinks.find((l) => l.name === 'Reality Check');
   assert.ok(reality);
   assert.equal(reality.href, '/college/vjti/reality-check');
+});
+
+test('Honorific display names and initials preserve titles cleanly', () => {
+  assert.equal(extractFirstName('Dr. Meera Joshi'), 'Dr. Meera');
+  assert.equal(extractFirstName('Prof. Rajesh Patil'), 'Prof. Rajesh');
+  assert.equal(extractFirstName('Riya Kulkarni'), 'Riya');
+  assert.equal(extractFirstName(''), 'Student');
+  assert.equal(getInitials('Dr. Meera Joshi'), 'MJ');
+  assert.equal(getInitials('Aarav Deshmukh'), 'AD');
+});
+
+test('Guardian linked ward resolves student name and canonical PRN matching Student profile', () => {
+  const canonicalStudentPrn = computeStudentPrn('Aarav Deshmukh', 'PICT Pune', 'Computer Engineering');
+  assert.match(canonicalStudentPrn, /^\d{8}M$/);
+
+  // Even if workspace/meta accidentally contains guardian's own name or legacy PRN
+  const ward = resolveLinkedWard({
+    role: 'guardian',
+    guardianName: 'Rajesh Deshmukh',
+    metaWardName: 'Rajesh Deshmukh',
+    metaWardPrn: '2023CS0412',
+    college: 'PICT Pune',
+    branch: 'Computer Engineering',
+  });
+  assert.equal(ward.name, 'Aarav Deshmukh');
+  assert.equal(ward.prn, canonicalStudentPrn);
+  assert.notEqual(ward.prn, '2023CS0412');
 });
 
 test('Academic CGPA, attendance buffer, ROI, and fee payable calculations handle edge cases accurately', () => {

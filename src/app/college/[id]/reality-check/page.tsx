@@ -115,11 +115,14 @@ function RealityCheckContent({ collegeId }: { collegeId: string }) {
   const handleAnalyze = async () => {
     setAnalyzing(true);
     setAnalysisError(null);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 22000);
     try {
       const res = await fetch('/api/ai/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ collegeName: college.name }),
+        signal: controller.signal,
       });
       const json = (await res.json()) as {
         success?: boolean;
@@ -133,9 +136,14 @@ function RealityCheckContent({ collegeId }: { collegeId: string }) {
           json.error ?? 'AI analysis is temporarily unavailable. Please try again shortly.'
         );
       }
-    } catch {
-      setAnalysisError('Could not reach the analysis service. Please try again.');
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        setAnalysisError('AI reality analysis took too long. Please click Get AI Analysis to retry.');
+      } else {
+        setAnalysisError('Could not reach the analysis service. Please try again.');
+      }
     } finally {
+      clearTimeout(timer);
       setAnalyzing(false);
     }
   };
@@ -402,11 +410,72 @@ function RealityCheckContent({ collegeId }: { collegeId: string }) {
             </div>
 
             {analysisError && (
-              <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                 {analysisError}
               </p>
             )}
           </div>
+
+          {aiAnalysis && (
+            <div className="bg-white rounded-xl border border-blue-200 p-6 space-y-6 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                <h2 className="text-xl font-bold flex items-center gap-2 text-slate-900">
+                  <BarChart2 className="w-5 h-5 text-blue-600" /> AI Insights
+                </h2>
+                <span className="font-mono text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md">
+                  AI Reality Score: {aiAnalysis.realityScore}%
+                </span>
+              </div>
+
+              <div className="p-4 bg-blue-50 text-blue-950 rounded-lg text-sm leading-relaxed">
+                {aiAnalysis.summary}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <h3 className="font-bold text-emerald-700 flex items-center gap-2 mb-3 text-sm">
+                    <CheckCircle className="w-4 h-4" /> Strengths
+                  </h3>
+                  <ul className="space-y-2 text-sm text-slate-700">
+                    {aiAnalysis.pros.map((pro, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <span className="text-emerald-600">·</span> {pro}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="font-bold text-red-700 flex items-center gap-2 mb-3 text-sm">
+                    <AlertTriangle className="w-4 h-4" /> Watch-outs
+                  </h3>
+                  <ul className="space-y-2 text-sm text-slate-700">
+                    {aiAnalysis.cons.map((con, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <span className="text-red-600">·</span> {con}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              {aiAnalysis.claimsVsReality && aiAnalysis.claimsVsReality.length > 0 && (
+                <div className="pt-4 border-t border-slate-100 space-y-3">
+                  <h3 className="font-bold text-slate-900 text-sm">Claims vs. Ground Truth</h3>
+                  <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg">
+                    {aiAnalysis.claimsVsReality.map((item, idx) => (
+                      <div key={idx} className="p-3.5 grid grid-cols-1 md:grid-cols-3 gap-2 text-sm">
+                        <p className="font-medium text-slate-900">{item.claim}</p>
+                        <p className="text-slate-600">{item.reality}</p>
+                        <p className="font-mono tabular-nums font-semibold text-blue-700 md:text-right">
+                          {item.score}% verified
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Quantitative Placement Trend & 4-Year TCO Payback Simulator */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -507,62 +576,6 @@ function RealityCheckContent({ collegeId }: { collegeId: string }) {
               </div>
             </section>
           </div>
-
-          {aiAnalysis && (
-            <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-6">
-              <h2 className="text-xl font-bold flex items-center gap-2 border-b border-slate-100 pb-4">
-                <BarChart2 className="w-5 h-5 text-blue-600" /> AI Insights
-              </h2>
-
-              <div className="p-4 bg-blue-50 text-blue-950 rounded-lg text-sm leading-relaxed">
-                {aiAnalysis.summary}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <h3 className="font-bold text-emerald-700 flex items-center gap-2 mb-3 text-sm">
-                    <CheckCircle className="w-4 h-4" /> Strengths
-                  </h3>
-                  <ul className="space-y-2 text-sm text-slate-700">
-                    {aiAnalysis.pros.map((pro, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <span className="text-emerald-600">·</span> {pro}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="font-bold text-red-700 flex items-center gap-2 mb-3 text-sm">
-                    <AlertTriangle className="w-4 h-4" /> Watch-outs
-                  </h3>
-                  <ul className="space-y-2 text-sm text-slate-700">
-                    {aiAnalysis.cons.map((con, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <span className="text-red-600">·</span> {con}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              {aiAnalysis.claimsVsReality && aiAnalysis.claimsVsReality.length > 0 && (
-                <div className="pt-4 border-t border-slate-100 space-y-3">
-                  <h3 className="font-bold text-slate-900 text-sm">Claims vs. Ground Truth</h3>
-                  <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg">
-                    {aiAnalysis.claimsVsReality.map((item, idx) => (
-                      <div key={idx} className="p-3.5 grid grid-cols-1 md:grid-cols-3 gap-2 text-sm">
-                        <p className="font-medium text-slate-900">{item.claim}</p>
-                        <p className="text-slate-600">{item.reality}</p>
-                        <p className="font-mono tabular-nums font-semibold text-blue-700 md:text-right">
-                          {item.score}% verified
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
 
           {/* Student Reviews Section */}
           <section className="space-y-5">

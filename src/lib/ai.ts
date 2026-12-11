@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 
 export interface CollegeRecommendation {
   name: string;
@@ -41,9 +41,16 @@ export type ChatMessage = { role: 'user' | 'assistant'; content: string };
 
 const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
 const FALLBACK_MODELS = Array.from(
-  new Set([DEFAULT_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.8-flash'])
+  new Set([DEFAULT_MODEL, 'gemini-3.5-flash-lite'])
 );
+const MODEL_TIMEOUT_MS = 16000;
 const modelCooldownUntil = new Map<string, number>();
+
+function thinkingConfigFor(model: string) {
+  return model === 'gemini-4-hydrogen'
+    ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+    : {};
+}
 
 function getAIClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -53,7 +60,7 @@ function getAIClient(): GoogleGenAI {
   return new GoogleGenAI({
     apiKey,
     httpOptions: {
-      timeout: 12000,
+      timeout: MODEL_TIMEOUT_MS,
       headers: {
         'User-Agent': 'aistudio-build',
       },
@@ -96,7 +103,7 @@ async function withModelFallback<T>(fn: (model: string) => Promise<T>): Promise<
   let lastError: unknown;
   for (const model of ordered) {
     try {
-      return await withTimeout(fn(model), 12000);
+      return await withTimeout(fn(model), MODEL_TIMEOUT_MS);
     } catch (error) {
       lastError = error;
       if (!isRetryableError(error)) {
@@ -153,6 +160,7 @@ Rules:
       model,
       contents: prompt,
       config: {
+        ...thinkingConfigFor(model),
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.ARRAY,
@@ -210,6 +218,7 @@ Provide a realistic student reality check analysis covering realityScore (0-100)
       model,
       contents: prompt,
       config: {
+        ...thinkingConfigFor(model),
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -260,6 +269,7 @@ Issue: "${issueText}"`;
       model,
       contents: prompt,
       config: {
+        ...thinkingConfigFor(model),
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -329,6 +339,7 @@ Return accurate, realistic data for this Maharashtra college:
       model,
       contents: prompt,
       config: {
+        ...thinkingConfigFor(model),
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -399,6 +410,7 @@ export async function campusChat(messages: ChatMessage[], context: string): Prom
       model,
       history,
       config: {
+        ...thinkingConfigFor(model),
         systemInstruction: `You are "Smart Nexus AI", the built-in assistant of CampusOS, covering ALL engineering and technical colleges across all 36 districts and 6 DTE regions of Maharashtra (Pune, Mumbai, Nagpur, Nashik, Chhatrapati Sambhajinagar, Amravati) and all Maharashtra universities (SPPU, Mumbai University, DBATU, RTMNU, SGBAU, Shivaji University, Dr. BAMU, KBC NMU, SRTMUN, Solapur University, and Autonomous/Deemed/National institutes).
 Help students, aspirants, parents, and admins with MHT-CET DTE CAP cutoffs, institute codes, college comparison, placements, fees/EBC/TFWS scholarships, academics, clubs, and campus services.
 Be concise, friendly and practical. Use short paragraphs or bullet points. Use ₹ and LPA for money.

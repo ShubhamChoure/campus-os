@@ -8,6 +8,7 @@ import { createClient } from '@/utils/supabase/client';
 import * as demo from './data';
 import type { College, Club, Issue, Skill, Opportunity, Event, Review } from './data';
 import { enrichMaharashtraCollege, mergeCollegesCatalog } from './maharashtra-colleges';
+import { extractFirstName } from './helpers';
 import {
   EMPTY_WORKSPACE,
   readWorkspace,
@@ -524,10 +525,12 @@ export async function updateUserProfile(profile: Partial<LocalProfile>): Promise
             cet_percentile: Number.isFinite(parsedPct) && parsedPct >= 0 && parsedPct <= 100 ? parsedPct : null,
           })
           .eq('id', data.user.id);
-        if (profile.name && profile.name.trim()) {
+        const currentAuthName = (data.user.user_metadata?.full_name as string | undefined)?.trim() ?? '';
+        const nextName = profile.name?.trim() ?? '';
+        if (nextName && nextName !== currentAuthName) {
           await sb.auth.updateUser({
             data: {
-              full_name: profile.name.trim(),
+              full_name: nextName,
               institution: saved.college,
             },
           });
@@ -886,8 +889,9 @@ export function useUser() {
   return authState;
 }
 
-export const displayName = (user: User | null, fallbackName?: string) =>
-  (user?.user_metadata?.full_name as string | undefined)?.split(' ')[0] ||
-  fallbackName?.split(' ')[0] ||
-  user?.email?.split('@')[0] ||
-  'Student';
+export const displayName = (user: User | null, fallbackName?: string) => {
+  const metaName = user?.user_metadata?.full_name as string | undefined;
+  if (metaName && metaName.trim()) return extractFirstName(metaName);
+  if (fallbackName && fallbackName.trim()) return extractFirstName(fallbackName);
+  return user?.email?.split('@')[0] || 'Student';
+};

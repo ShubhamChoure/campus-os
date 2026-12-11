@@ -74,7 +74,7 @@ export default function StudentSidebar() {
   return (
     <>
       {/* Desktop */}
-      <aside className="hidden md:flex w-60 shrink-0 flex-col bg-slate-900 text-slate-300 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto">
+      <aside className="hidden md:flex w-64 shrink-0 flex-col bg-slate-900 text-slate-300 sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto">
         <div className="px-4 py-3.5 border-b border-slate-800">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-400">
             {meta.portalTitle}

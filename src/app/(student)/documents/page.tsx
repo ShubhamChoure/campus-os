@@ -13,6 +13,7 @@ import {
   Plus,
   Search,
   Award,
+  Lock,
 } from 'lucide-react';
 import {
   useCampusOps,
@@ -52,6 +53,7 @@ function DocumentsAndFeesContent() {
   const { user } = useUser();
   const { role } = useActiveRole();
   const canClearNoDues = canManageWorkflows(role);
+  const isGuardianReadOnly = role === 'guardian';
   const [tab, setTab] = useState<DocTab>('certificates');
 
   // Certificate Request Form
@@ -154,7 +156,7 @@ function DocumentsAndFeesContent() {
             </p>
           </div>
 
-          <div className="inline-flex flex-wrap max-w-full rounded-lg border border-slate-200 bg-white p-1 self-start">
+          <div className="inline-flex flex-nowrap shrink-0 max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-white p-1 self-start lg:self-end">
             {(
               [
                 { id: 'certificates', label: 'Certificates & Vault' },
@@ -175,6 +177,15 @@ function DocumentsAndFeesContent() {
             ))}
           </div>
         </header>
+
+        {isGuardianReadOnly && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 flex items-center gap-2.5">
+            <Lock className="h-4 w-4 text-amber-700 shrink-0" />
+            <span>
+              <strong>Guardian Read-Only Oversight:</strong> You can verify credentials, download receipts, track No-Dues clearances, and review the fee ledger. Certificate requests, fee payments, and scholarship claims are initiated from the student account or college registrar desk.
+            </span>
+          </div>
+        )}
 
         {/* Summary KPI Strip */}
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -340,63 +351,80 @@ function DocumentsAndFeesContent() {
               </div>
             </div>
 
-            {/* Request Certificate / Upload Document Form */}
-            <div className="bg-white border border-slate-200 rounded-xl p-5 self-start">
-              <div className="flex items-center gap-2 mb-4">
-                <FileText className="h-5 w-5 text-blue-600" />
-                <h2 className="text-base font-bold text-slate-900">Request Certificate / Log Document</h2>
+            {/* Request Certificate / Upload Document Form (Hidden for Guardian Read-Only) */}
+            {isGuardianReadOnly ? (
+              <div className="bg-white border border-slate-200 rounded-xl p-5 self-start space-y-3">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-5 w-5 text-amber-600" />
+                  <h2 className="text-base font-bold text-slate-900">Guardian Verification Access</h2>
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Your guardian portal provides read-only transparency into your ward&apos;s verified certificates and digital seals.
+                </p>
+                <ul className="space-y-2 text-xs text-slate-700 pt-1">
+                  <li>· Validate any credential hash using the verifier on the left.</li>
+                  <li>· Download signed JSON receipts for scholarship or bank records.</li>
+                  <li>· New certificate requests must be submitted by the enrolled student.</li>
+                </ul>
               </div>
-              {certToast && (
-                <div className="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-800">
-                  {certToast}
+            ) : (
+              <div className="bg-white border border-slate-200 rounded-xl p-5 self-start">
+                <div className="flex items-center gap-2 mb-4">
+                  <FileText className="h-5 w-5 text-blue-600" />
+                  <h2 className="text-base font-bold text-slate-900">Request Certificate / Log Document</h2>
                 </div>
-              )}
-              <form onSubmit={handleRequestCert} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Document Type</label>
-                  <select
-                    value={certType}
-                    onChange={(e) => setCertType(e.target.value as CertificateRecord['type'])}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                {certToast && (
+                  <div className="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-800">
+                    {certToast}
+                  </div>
+                )}
+                <form onSubmit={handleRequestCert} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Document Type</label>
+                    <select
+                      value={certType}
+                      onChange={(e) => setCertType(e.target.value as CertificateRecord['type'])}
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="Bonafide">Bonafide Certificate</option>
+                      <option value="Transcript">Official Transcript</option>
+                      <option value="Transfer (TC)">Transfer Certificate (TC)</option>
+                      <option value="Character">Character Certificate</option>
+                      <option value="Migration">Migration Certificate</option>
+                      <option value="Uploaded Document">Upload Vault Document (Marksheet / ID)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Title</label>
+                    <input
+                      type="text"
+                      required
+                      value={certTitle}
+                      onChange={(e) => setCertTitle(e.target.value)}
+                      placeholder="e.g. Bonafide Certificate for Passport"
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Purpose / Authority</label>
+                    <textarea
+                      rows={3}
+                      required
+                      value={certPurpose}
+                      onChange={(e) => setCertPurpose(e.target.value)}
+                      placeholder="Reason for issuance or document reference"
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition-colors"
                   >
-                    <option value="Bonafide">Bonafide Certificate</option>
-                    <option value="Transcript">Official Transcript</option>
-                    <option value="Transfer (TC)">Transfer Certificate (TC)</option>
-                    <option value="Character">Character Certificate</option>
-                    <option value="Migration">Migration Certificate</option>
-                    <option value="Uploaded Document">Upload Vault Document (Marksheet / ID)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Title</label>
-                  <input
-                    type="text"
-                    required
-                    value={certTitle}
-                    onChange={(e) => setCertTitle(e.target.value)}
-                    placeholder="e.g. Bonafide Certificate for Passport"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Purpose / Authority</label>
-                  <textarea
-                    rows={3}
-                    required
-                    value={certPurpose}
-                    onChange={(e) => setCertPurpose(e.target.value)}
-                    placeholder="Reason for issuance or document reference"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition-colors"
-                >
-                  <Plus className="h-4 w-4" /> Submit &amp; Generate Seal
-                </button>
-              </form>
-            </div>
+                    <Plus className="h-4 w-4" /> Submit &amp; Generate Seal
+                  </button>
+                </form>
+              </div>
+            )}
           </div>
         )}
 
@@ -577,13 +605,19 @@ function DocumentsAndFeesContent() {
 
                         <div className="flex items-center gap-2 shrink-0">
                           {payableNow > 0 ? (
-                            <button
-                              type="button"
-                              onClick={() => recordFeePayment(fee.id, nextInstallment)}
-                              className="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors"
-                            >
-                              Pay ₹{nextInstallment.toLocaleString('en-IN')}
-                            </button>
+                            isGuardianReadOnly ? (
+                              <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+                                Due ₹{payableNow.toLocaleString('en-IN')}
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => recordFeePayment(fee.id, nextInstallment)}
+                                className="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors"
+                              >
+                                Pay ₹{nextInstallment.toLocaleString('en-IN')}
+                              </button>
+                            )
                           ) : (
                             <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
                               <CheckCircle2 className="h-4 w-4" /> Settled
@@ -631,55 +665,70 @@ function DocumentsAndFeesContent() {
               </div>
             </div>
 
-            {/* Apply Scholarship Form */}
-            <div className="bg-white border border-slate-200 rounded-xl p-5 self-start">
-              <h2 className="text-base font-bold text-slate-900 mb-1">Apply for Scholarship</h2>
-              <p className="text-xs text-slate-600 mb-4">
-                Link your MahaDBT / AICTE / Institutional waiver ID to route it to the Accounts Approval Queue.
-              </p>
-              <form onSubmit={handleApplyScholarship} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Scholarship Scheme</label>
-                  <input
-                    type="text"
-                    required
-                    value={schScheme}
-                    onChange={(e) => setSchScheme(e.target.value)}
-                    placeholder="e.g. MahaDBT Panjabrao Deshmukh Hostel"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
+            {/* Apply Scholarship Form (Hidden for Guardian Read-Only) */}
+            {isGuardianReadOnly ? (
+              <div className="bg-white border border-slate-200 rounded-xl p-5 self-start space-y-3">
+                <div className="flex items-center gap-2">
+                  <IndianRupee className="h-5 w-5 text-amber-600" />
+                  <h2 className="text-base font-bold text-slate-900">Fee &amp; Scholarship Oversight</h2>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Application ID</label>
-                  <input
-                    type="text"
-                    required
-                    value={schAppId}
-                    onChange={(e) => setSchAppId(e.target.value)}
-                    placeholder="e.g. 2627DTE10099120"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Claim Amount (₹)</label>
-                  <input
-                    type="number"
-                    required
-                    min={1000}
-                    step={500}
-                    value={schAmount}
-                    onChange={(e) => setSchAmount(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 px-4 py-2.5 text-sm font-medium text-white transition-colors"
-                >
-                  <Plus className="h-4 w-4" /> Submit Scholarship Claim
-                </button>
-              </form>
-            </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Sanctioned MahaDBT waivers and fee installments are updated automatically by the Accounts Desk.
+                </p>
+                <p className="text-xs text-slate-500">
+                  To initiate a new scholarship waiver claim or fee installment, please coordinate with your ward or the institution Accounts Office.
+                </p>
+              </div>
+            ) : (
+              <div className="bg-white border border-slate-200 rounded-xl p-5 self-start">
+                <h2 className="text-base font-bold text-slate-900 mb-1">Apply for Scholarship</h2>
+                <p className="text-xs text-slate-600 mb-4">
+                  Link your MahaDBT / AICTE / Institutional waiver ID to route it to the Accounts Approval Queue.
+                </p>
+                <form onSubmit={handleApplyScholarship} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Scholarship Scheme</label>
+                    <input
+                      type="text"
+                      required
+                      value={schScheme}
+                      onChange={(e) => setSchScheme(e.target.value)}
+                      placeholder="e.g. MahaDBT Panjabrao Deshmukh Hostel"
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Application ID</label>
+                    <input
+                      type="text"
+                      required
+                      value={schAppId}
+                      onChange={(e) => setSchAppId(e.target.value)}
+                      placeholder="e.g. 2627DTE10099120"
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Claim Amount (₹)</label>
+                    <input
+                      type="number"
+                      required
+                      min={1000}
+                      step={500}
+                      value={schAmount}
+                      onChange={(e) => setSchAmount(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 px-4 py-2.5 text-sm font-medium text-white transition-colors"
+                  >
+                    <Plus className="h-4 w-4" /> Submit Scholarship Claim
+                  </button>
+                </form>
+              </div>
+            )}
           </div>
         )}
       </div>

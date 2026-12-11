@@ -13,11 +13,12 @@ import {
   useUser,
   useWorkspace,
 } from '@/lib/db';
-import { getInitials } from '@/lib/helpers';
+import { computeStudentPrn, getInitials, resolveLinkedWard } from '@/lib/helpers';
 import { calculateCgpa } from '@/lib/capstone-engine';
-import { generateVerificationHash, useCampusOps } from '@/lib/campus-store';
+import { filterNotificationsForRole, generateVerificationHash, useCampusOps } from '@/lib/campus-store';
+import { DEFAULT_LOCAL_PROFILE } from '@/lib/local-store';
 import { useActiveRole } from '@/lib/role-store';
-import { ROLE_META } from '@/lib/roles';
+import { ROLE_META, type UserRole } from '@/lib/roles';
 import {
   Activity,
   ArrowRight,
@@ -57,6 +58,23 @@ export default function ProfilePage() {
   const isGuardian = role === 'guardian';
   const isStudentLike = role === 'student' || role === 'college_admin' || role === 'super_admin';
 
+  const ROLE_DEFAULT_BIOS: Record<UserRole, string> = {
+    prospective:
+      'MHT-CET engineering aspirant shortlisting Maharashtra DTE CAP colleges, cutoffs, and placement ROI.',
+    student: DEFAULT_LOCAL_PROFILE.bio,
+    guardian:
+      'Parent / Guardian monitoring ward CGPA, 75% university attendance compliance, and fee status.',
+    college_admin:
+      'Institution administrator managing student workflow approvals, forms, circulars, and department analytics.',
+    super_admin:
+      'Platform governance administrator overseeing multi-campus verification, feature flags, and audit compliance.',
+  };
+
+  const displayBio =
+    !profile.bio || (role !== 'student' && profile.bio === DEFAULT_LOCAL_PROFILE.bio)
+      ? ROLE_DEFAULT_BIOS[role]
+      : profile.bio;
+
   // Prioritize explicitly saved profile.name so display name edits take effect immediately for signed-in users too
   const activeName =
     (profile.name && profile.name !== 'Aarav Deshmukh' ? profile.name : undefined) ||
@@ -66,18 +84,20 @@ export default function ProfilePage() {
   const initials = getInitials(activeName);
   const cgpaSummary = calculateCgpa(workspace.academicSubjects);
   const passportHash = generateVerificationHash(`${activeName}-${profile.college}-${profile.branch}`);
-  const linkedWardPrn =
-    typeof user?.user_metadata?.ward_prn === 'string' && user.user_metadata.ward_prn.trim()
-      ? user.user_metadata.ward_prn.trim()
-      : '72348912M';
-  const prnNumber = (() => {
-    const seed = `${activeName}|${profile.college}|${profile.branch}`;
-    let hash = 72340000;
-    for (let i = 0; i < seed.length; i++) {
-      hash = (hash * 31 + seed.charCodeAt(i)) % 99999999;
-    }
-    return `${String(Math.max(70000000, hash)).slice(0, 8)}M`;
-  })();
+  const linkedWard = resolveLinkedWard({
+    role,
+    guardianName: (user?.user_metadata?.full_name as string | undefined) || activeName,
+    profileName: profile.name,
+    college: profile.college,
+    branch: profile.branch,
+    metaWardName: user?.user_metadata?.ward_name,
+    metaWardPrn: user?.user_metadata?.ward_prn,
+  });
+  const prnNumber = computeStudentPrn(activeName, profile.college, profile.branch);
+  const prospectiveUnreadAlerts = filterNotificationsForRole(ops.notifications, 'prospective').filter(
+    (n) => !n.read
+  ).length;
+  const noDuesClearedCount = ops.noDues.filter((d) => d.status === 'Cleared').length;
 
   const exportSkillPassport = () => {
     const payload = {
@@ -117,7 +137,7 @@ export default function ProfilePage() {
     setDraftBranch(profile.branch);
     setDraftYear(profile.year);
     setDraftPercentile(profile.percentile);
-    setDraftBio(profile.bio);
+    setDraftBio(displayBio);
     setShowSettings(false);
     setSaveBanner(null);
     setEditing(true);
@@ -125,16 +145,23 @@ export default function ProfilePage() {
 
   const saveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await updateUserProfile({
+    const payload = {
       name: draftName.trim() || activeName,
       college: draftCollege.trim() || profile.college,
       branch: draftBranch.trim() || profile.branch,
       year: draftYear.trim() || profile.year,
       percentile: draftPercentile.trim() || profile.percentile,
       bio: draftBio.trim(),
-    });
+    };
+    // Save locally and give instant UI feedback first, then sync with Supabase in background
+    saveLocalProfile(payload);
     setEditing(false);
-    setSaveBanner('Profile changes saved.');
+    setSaveBanner('Profile changes saved successfully.');
+    try {
+      await updateUserProfile(payload);
+    } catch {
+      // Local workspace save already applied
+    }
   };
 
   const shortlistedColleges = colleges.filter((c) => workspace.shortlistedCollegeIds.includes(c.id));
@@ -182,10 +209,10 @@ export default function ProfilePage() {
                     {isGuardian ? (
                       <>
                         <span className="inline-flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-slate-400" /> Ward Campus: {profile.college}
+                          <MapPin className="w-3.5 h-3.5 text-slate-400" /> Ward: {linkedWard.name} ({linkedWard.college})
                         </span>
                         <span className="font-mono text-xs font-semibold text-amber-700">
-                          Linked Ward PRN: {linkedWardPrn}
+                          Linked Ward PRN: {linkedWard.prn}
                         </span>
                       </>
                     ) : isProspective ? (
@@ -221,14 +248,11 @@ export default function ProfilePage() {
                       </>
                     )}
                   </div>
-                  {profile.bio && <p className="text-sm text-slate-500 mt-2 max-w-xl">{profile.bio}</p>}
+                  {displayBio && <p className="text-sm text-slate-500 mt-2 max-w-xl">{displayBio}</p>}
                   {user?.email && (
                     <p className="text-xs text-slate-400 mt-1.5 inline-flex items-center gap-1">
                       <Mail className="w-3.5 h-3.5" /> {user.email}
                     </p>
-                  )}
-                  {saveBanner && (
-                    <p className="text-xs font-medium text-emerald-700 mt-1.5">{saveBanner}</p>
                   )}
                 </div>
               </div>
@@ -254,6 +278,25 @@ export default function ProfilePage() {
               </div>
             </div>
 
+            {saveBanner && (
+              <div
+                role="status"
+                className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-800 flex items-center justify-between gap-3"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Check className="w-4 h-4 text-emerald-600 shrink-0" /> {saveBanner}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSaveBanner(null)}
+                  aria-label="Dismiss save confirmation"
+                  className="text-emerald-700 hover:text-emerald-900"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
             {editing && (
               <form
                 onSubmit={saveEdit}
@@ -274,13 +317,13 @@ export default function ProfilePage() {
                 </div>
                 <div>
                   <label htmlFor="profile-college" className="block text-xs font-medium text-slate-600 mb-1">
-                    Maharashtra College (Pick or Type Any)
+                    {isProspective ? 'Target Maharashtra College' : 'Maharashtra College (Pick or Type Any)'}
                   </label>
                   <input
                     id="profile-college"
                     type="text"
                     list="profile-maharashtra-colleges"
-                    required
+                    required={isStudentLike}
                     value={draftCollege}
                     onChange={(e) => setDraftCollege(e.target.value)}
                     placeholder="Any Maharashtra college or DTE code"
@@ -297,12 +340,12 @@ export default function ProfilePage() {
                 </div>
                 <div>
                   <label htmlFor="profile-branch" className="block text-xs font-medium text-slate-600 mb-1">
-                    Branch
+                    {isProspective ? 'Preferred Branch' : 'Branch'}
                   </label>
                   <input
                     id="profile-branch"
                     type="text"
-                    required
+                    required={isStudentLike}
                     value={draftBranch}
                     onChange={(e) => setDraftBranch(e.target.value)}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -472,7 +515,7 @@ export default function ProfilePage() {
             <section className="bg-amber-50 border border-amber-200 rounded-xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-amber-800">
-                  Guardian Account · Linked Ward PRN {linkedWardPrn}
+                  Guardian Account · Linked Ward: {linkedWard.name} · PRN {linkedWard.prn}
                 </p>
                 <h2 className="text-lg font-bold text-slate-900 mt-1">
                   Monitor attendance, tuition installments, and faculty mentor schedules
@@ -551,6 +594,33 @@ export default function ProfilePage() {
                   </p>
                 </div>
               </>
+            ) : isGuardian ? (
+              <>
+                <div className="bg-white p-5 rounded-xl border border-slate-200">
+                  <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Ward CGPA</span>
+                  <p className="text-3xl font-bold font-mono tabular-nums text-slate-900 mt-2">
+                    {cgpaSummary.cgpa.toFixed(2)}
+                  </p>
+                </div>
+                <div className="bg-white p-5 rounded-xl border border-slate-200">
+                  <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">No-Dues Cleared</span>
+                  <p className="text-3xl font-bold font-mono tabular-nums text-slate-900 mt-2">
+                    {noDuesClearedCount}/{ops.noDues.length}
+                  </p>
+                </div>
+                <div className="bg-white p-5 rounded-xl border border-slate-200">
+                  <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Mentor Meetings</span>
+                  <p className="text-3xl font-bold font-mono tabular-nums text-slate-900 mt-2">
+                    {ops.guardianMeetings.length}
+                  </p>
+                </div>
+                <div className="bg-white p-5 rounded-xl border border-slate-200">
+                  <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Directory</span>
+                  <p className="text-3xl font-bold font-mono tabular-nums text-slate-900 mt-2">
+                    {colleges.length}
+                  </p>
+                </div>
+              </>
             ) : (
               <>
                 <div className="bg-white p-5 rounded-xl border border-slate-200">
@@ -566,9 +636,9 @@ export default function ProfilePage() {
                   </p>
                 </div>
                 <div className="bg-white p-5 rounded-xl border border-slate-200">
-                  <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Meetings</span>
+                  <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Admission Alerts</span>
                   <p className="text-3xl font-bold font-mono tabular-nums text-slate-900 mt-2">
-                    {ops.guardianMeetings.length}
+                    {prospectiveUnreadAlerts}
                   </p>
                 </div>
                 <div className="bg-white p-5 rounded-xl border border-slate-200">

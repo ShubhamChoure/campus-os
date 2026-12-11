@@ -46,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={<nav className="h-16 bg-white border-b border-slate-200" />}>
           <Navbar />
         </Suspense>
-        <main className="flex-1 flex flex-col">
+        <main className="flex-1 flex flex-col pb-24">
           {children}
         </main>
         <CampusAssistant />

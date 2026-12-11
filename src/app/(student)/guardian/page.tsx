@@ -24,6 +24,7 @@ import { useActiveRole } from '@/lib/role-store';
 import { canManageWorkflows } from '@/lib/roles';
 import { calculateAttendanceSafeBuffer, calculateCgpa } from '@/lib/capstone-engine';
 import { calculateFeeSummary, calculateNoDuesProgress } from '@/lib/campus-ops';
+import { resolveLinkedWard } from '@/lib/helpers';
 
 export default function GuardianPortalPage() {
   const workspace = useWorkspace();
@@ -44,19 +45,27 @@ export default function GuardianPortalPage() {
   }));
   const lowAttendance = attendanceRows.filter((r) => !r.status.meetsThreshold);
 
+  const linkedWard = resolveLinkedWard({
+    role,
+    guardianName: (user?.user_metadata?.full_name as string | undefined) || undefined,
+    profileName: workspace.profile.name,
+    college: workspace.profile.college,
+    branch: workspace.profile.branch,
+    metaWardName: user?.user_metadata?.ward_name,
+    metaWardPrn: user?.user_metadata?.ward_prn,
+  });
+
   const facultyOptions = [
-    `Class Mentor — ${workspace.profile.branch}`,
-    `HOD — ${workspace.profile.branch}`,
-    `Training & Placement Officer (${workspace.profile.college})`,
-    `Hostel Warden (${workspace.profile.college})`,
+    `Class Mentor — ${linkedWard.branch}`,
+    `HOD — ${linkedWard.branch}`,
+    `Training & Placement Officer (${linkedWard.college})`,
+    `Hostel Warden (${linkedWard.college})`,
   ];
 
   const [faculty, setFaculty] = useState(facultyOptions[0]);
   const [topic, setTopic] = useState('');
   const [preferredDate, setPreferredDate] = useState('2026-12-22');
   const [mode, setMode] = useState<GuardianMeeting['mode']>('Video Call');
-
-  const wardPrn = user?.user_metadata?.ward_prn || '2023CS0412';
 
   const handleSchedule = (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,9 +111,9 @@ export default function GuardianPortalPage() {
             </p>
           </div>
           <div className="bg-slate-900 text-white rounded-xl px-4 py-3 text-xs shrink-0">
-            <p className="text-slate-400">Linked Ward · PRN {wardPrn}</p>
-            <p className="font-semibold text-sm mt-0.5">{workspace.profile.name}</p>
-            <p className="text-slate-300">{workspace.profile.college} · {workspace.profile.branch}</p>
+            <p className="text-slate-400">Linked Ward · PRN {linkedWard.prn}</p>
+            <p className="font-semibold text-sm mt-0.5">{linkedWard.name}</p>
+            <p className="text-slate-300">{linkedWard.college} · {linkedWard.branch}</p>
           </div>
         </header>
 

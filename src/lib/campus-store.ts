@@ -12,6 +12,8 @@ import type {
 } from './campus-ops';
 
 const OPS_STORAGE_KEY = 'campusos_ops_workspace_v1';
+const GOVERNANCE_FLAGS_KEY = 'campusos_governance_flags_v1';
+const GOVERNANCE_AUDIT_KEY = 'campusos_governance_audit_v1';
 
 export interface CertificateRecord {
   id: string;
@@ -503,6 +505,15 @@ export const DEFAULT_CAMPUS_OPS: CampusOpsState = {
       createdAt: '2 days ago',
       read: true,
     },
+    {
+      id: 'nt-5',
+      category: 'Events',
+      title: 'MHT-CET 2026 CAP Round 1 Option Form Window Open',
+      body: 'Shortlist your preferred Maharashtra DTE engineering campuses and export your priority-ordered CAP Option Form.',
+      channels: ['In-App', 'Email'],
+      createdAt: '3 hours ago',
+      read: false,
+    },
   ],
   guardianMeetings: [
     {
@@ -589,21 +600,87 @@ export const DEFAULT_CAMPUS_OPS: CampusOpsState = {
   ],
 };
 
+function readGovernanceFlagOverrides(): Record<string, InstitutionTenant> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(GOVERNANCE_FLAGS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, InstitutionTenant>;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function readGovernanceAuditOverrides(): AuditLogEntry[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(GOVERNANCE_AUDIT_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as AuditLogEntry[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function persistGovernanceOverride(tenant: InstitutionTenant, auditEntry: AuditLogEntry): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const flags = readGovernanceFlagOverrides();
+    flags[tenant.id] = tenant;
+    window.localStorage.setItem(GOVERNANCE_FLAGS_KEY, JSON.stringify(flags));
+
+    const audits = readGovernanceAuditOverrides().filter((a) => a.id !== auditEntry.id);
+    window.localStorage.setItem(
+      GOVERNANCE_AUDIT_KEY,
+      JSON.stringify([auditEntry, ...audits].slice(0, 50))
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function mergeGovernanceIntoOps(base: CampusOpsState): CampusOpsState {
+  const flagOverrides = readGovernanceFlagOverrides();
+  const auditOverrides = readGovernanceAuditOverrides();
+  const overrideIds = Object.keys(flagOverrides);
+  if (overrideIds.length === 0 && auditOverrides.length === 0) return base;
+
+  const mergedInstitutions = base.institutions.map((inst) => flagOverrides[inst.id] ?? inst);
+  const existingIds = new Set(mergedInstitutions.map((i) => i.id));
+  const extraInstitutions = overrideIds
+    .filter((id) => !existingIds.has(id))
+    .map((id) => flagOverrides[id]);
+
+  const existingAuditIds = new Set(base.auditLogs.map((a) => a.id));
+  const extraAudits = auditOverrides.filter((a) => !existingAuditIds.has(a.id));
+
+  return {
+    ...base,
+    institutions: [...extraInstitutions, ...mergedInstitutions],
+    auditLogs: [...extraAudits, ...base.auditLogs],
+  };
+}
+
 let cachedOpsRaw: string | null | undefined = undefined;
 let cachedOpsSnapshot: CampusOpsState = DEFAULT_CAMPUS_OPS;
 
 export function readCampusOps(): CampusOpsState {
   if (typeof window === 'undefined') return DEFAULT_CAMPUS_OPS;
   try {
-    const raw = window.localStorage.getItem(OPS_STORAGE_KEY);
-    if (raw === cachedOpsRaw) return cachedOpsSnapshot;
-    cachedOpsRaw = raw;
-    if (!raw) {
-      cachedOpsSnapshot = DEFAULT_CAMPUS_OPS;
+    const opsRaw = window.localStorage.getItem(OPS_STORAGE_KEY);
+    const govRaw = window.localStorage.getItem(GOVERNANCE_FLAGS_KEY);
+    const govAuditRaw = window.localStorage.getItem(GOVERNANCE_AUDIT_KEY);
+    const compositeKey = `${opsRaw ?? ''}||${govRaw ?? ''}||${govAuditRaw ?? ''}`;
+    if (compositeKey === cachedOpsRaw) return cachedOpsSnapshot;
+    cachedOpsRaw = compositeKey;
+    if (!opsRaw) {
+      cachedOpsSnapshot = mergeGovernanceIntoOps(DEFAULT_CAMPUS_OPS);
       return cachedOpsSnapshot;
     }
-    const parsed = JSON.parse(raw) as Partial<CampusOpsState>;
-    cachedOpsSnapshot = {
+    const parsed = JSON.parse(opsRaw) as Partial<CampusOpsState>;
+    const hydrated: CampusOpsState = {
       ...DEFAULT_CAMPUS_OPS,
       ...parsed,
       notificationChannels:
@@ -612,6 +689,7 @@ export function readCampusOps(): CampusOpsState {
           : DEFAULT_CAMPUS_OPS.notificationChannels,
       projectMeta: { ...DEFAULT_CAMPUS_OPS.projectMeta, ...(parsed.projectMeta ?? {}) },
     };
+    cachedOpsSnapshot = mergeGovernanceIntoOps(hydrated);
     return cachedOpsSnapshot;
   } catch {
     cachedOpsRaw = null;
@@ -641,7 +719,9 @@ export function writeCampusOps(updater: (prev: CampusOpsState) => CampusOpsState
     try {
       const serialized = JSON.stringify(next);
       window.localStorage.setItem(OPS_STORAGE_KEY, serialized);
-      cachedOpsRaw = serialized;
+      const govRaw = window.localStorage.getItem(GOVERNANCE_FLAGS_KEY);
+      const govAuditRaw = window.localStorage.getItem(GOVERNANCE_AUDIT_KEY);
+      cachedOpsRaw = `${serialized}||${govRaw ?? ''}||${govAuditRaw ?? ''}`;
       cachedOpsSnapshot = next;
       window.dispatchEvent(new Event('campusos:ops-updated'));
     } catch {
@@ -652,18 +732,21 @@ export function writeCampusOps(updater: (prev: CampusOpsState) => CampusOpsState
 }
 
 export function replaceCampusOps(next: Partial<CampusOpsState>): CampusOpsState {
-  return writeCampusOps(() => ({
-    ...DEFAULT_CAMPUS_OPS,
-    ...next,
-  }));
+  return writeCampusOps(() =>
+    mergeGovernanceIntoOps({
+      ...DEFAULT_CAMPUS_OPS,
+      ...next,
+    })
+  );
 }
 
 export function resetCampusOps(): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.removeItem(OPS_STORAGE_KEY);
-    cachedOpsRaw = null;
-    cachedOpsSnapshot = DEFAULT_CAMPUS_OPS;
+    // Keep platform-wide Super Admin governance flags intact across user sign-out/sign-in sessions
+    cachedOpsRaw = undefined;
+    cachedOpsSnapshot = readCampusOps();
     window.dispatchEvent(new Event('campusos:ops-updated'));
   } catch {
     // ignore storage errors
@@ -684,16 +767,25 @@ export function filterNotificationsForRole(
   }
   if (role === 'prospective') {
     return notifications.filter((n) => {
-      if (n.category === 'Placements') return false;
+      if (n.category === 'Placements' || n.category === 'Approvals') return false;
       const text = `${n.title} ${n.body}`.toLowerCase();
-      if (/75% attendance|deep learning|interview shortlist|barclays|semester exam/i.test(text)) {
+      if (
+        /75% attendance|deep learning|interview shortlist|barclays|semester exam|mahadbt|ebc scholarship|fee ledger|no-dues|bonafide|internal round|campus marketplace|hackathon hub|tuition waiver|accounts desk/i.test(
+          text
+        )
+      ) {
         return false;
       }
       return true;
     });
   }
-  // guardian: show Academic (attendance), Approvals (fees/clearances), Safety, and general Events; hide student placement shortlists
-  return notifications.filter((n) => n.category !== 'Placements');
+  // guardian: show Academic (attendance), Approvals (fees/clearances), Safety, and general Events; hide student placement shortlists & CAP admissions alerts
+  return notifications.filter((n) => {
+    if (n.category === 'Placements') return false;
+    const text = `${n.title} ${n.body}`.toLowerCase();
+    if (/mht-cet.*cap round/i.test(text)) return false;
+    return true;
+  });
 }
 
 /** Resolves Super Admin institution feature flags for the active campus (defaults to enabled if not explicitly toggled off). */
@@ -1404,6 +1496,9 @@ export function toggleInstitutionFlag(
     guardianPortalEnabled?: boolean;
   }
 ) {
+  let persistedTenant: InstitutionTenant | null = null;
+  let persistedAudit: AuditLogEntry | null = null;
+
   writeCampusOps((prev) => {
     const existing = prev.institutions.find((i) => i.id === id);
     const target: InstitutionTenant = existing ?? {
@@ -1421,19 +1516,25 @@ export function toggleInstitutionFlag(
       ? prev.institutions.map((i) => (i.id === id ? updated : i))
       : [updated, ...prev.institutions];
 
+    const auditEntry: AuditLogEntry = {
+      id: `al-inst-${Date.now()}`,
+      actor: 'Super Admin',
+      action: `Toggled ${field} to ${updated[field] ? 'ON' : 'OFF'} for ${updated.name}`,
+      module: 'Super Admin',
+      timestamp: nowStamp(),
+    };
+
+    persistedTenant = updated;
+    persistedAudit = auditEntry;
+
     return {
       ...prev,
       institutions: nextInstitutions,
-      auditLogs: [
-        {
-          id: `al-inst-${Date.now()}`,
-          actor: 'Super Admin',
-          action: `Toggled ${field} for ${updated.name}`,
-          module: 'Super Admin',
-          timestamp: nowStamp(),
-        },
-        ...prev.auditLogs,
-      ],
+      auditLogs: [auditEntry, ...prev.auditLogs],
     };
   });
+
+  if (persistedTenant && persistedAudit) {
+    persistGovernanceOverride(persistedTenant, persistedAudit);
+  }
 }

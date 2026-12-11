@@ -25,7 +25,8 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user } = useUser();
+  const [signingOut, setSigningOut] = useState(false);
+  const { user, ready } = useUser();
   const workspace = useWorkspace();
   const { role, canSwitchPreview, setRole } = useActiveRole();
 
@@ -34,6 +35,7 @@ export default function Navbar() {
     [...workspace.customColleges, ...demoColleges]
   );
   const navLinks = getTopNavLinksForRole(role, activeCollegeId);
+  const authTransitioning = !ready || (signingOut && (Boolean(user) || pathname !== '/'));
 
   const handleRoleSwitch = (nextRole: UserRole) => {
     setRole(nextRole);
@@ -42,11 +44,16 @@ export default function Navbar() {
   };
 
   const signOut = async () => {
-    clearPreviewRole();
-    await signOutAndResetSession();
+    setSigningOut(true);
     setMobileMenuOpen(false);
-    router.push('/');
-    router.refresh();
+    try {
+      clearPreviewRole();
+      await signOutAndResetSession();
+      router.replace('/');
+      router.refresh();
+    } finally {
+      window.setTimeout(() => setSigningOut(false), 500);
+    }
   };
 
   const isActive = (path: string) => {
@@ -101,42 +108,55 @@ export default function Navbar() {
           </nav>
 
           {/* Zone 3: Role context + Sign in / Sign out */}
-          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-            {canSwitchPreview ? (
-              <select
-                aria-label="Switch active role view"
-                value={role}
-                onChange={(e) => handleRoleSwitch(e.target.value as UserRole)}
-                className="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0 min-w-[200px] justify-end">
+            {authTransitioning ? (
+              <div
+                aria-busy="true"
+                aria-label="Updating session"
+                className="flex items-center gap-2"
               >
-                {ALL_ROLES.map((r) => (
-                  <option key={r} value={r}>
-                    Role: {ROLE_META[r].shortLabel}
-                  </option>
-                ))}
-              </select>
+                <span className="h-8 w-24 rounded-lg bg-slate-100 animate-pulse" />
+                <span className="h-8 w-24 rounded-lg bg-slate-200 animate-pulse" />
+              </div>
             ) : (
-              <span className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
-                {ROLE_META[role].shortLabel}
-              </span>
-            )}
+              <>
+                {canSwitchPreview ? (
+                  <select
+                    aria-label="Switch active role view"
+                    value={role}
+                    onChange={(e) => handleRoleSwitch(e.target.value as UserRole)}
+                    className="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg px-2.5 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    {ALL_ROLES.map((r) => (
+                      <option key={r} value={r}>
+                        Role: {ROLE_META[r].shortLabel}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
+                    {ROLE_META[role].shortLabel}
+                  </span>
+                )}
 
-            {user ? (
-              <button
-                type="button"
-                onClick={signOut}
-                title={user.email ?? ''}
-                className="cursor-pointer px-3.5 py-2 text-sm font-medium rounded-lg text-white bg-slate-900 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
-              >
-                Sign out ({displayName(user)})
-              </button>
-            ) : (
-              <Link
-                href="/login"
-                className="px-4 py-2 text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
-              >
-                Sign in
-              </Link>
+                {user ? (
+                  <button
+                    type="button"
+                    onClick={signOut}
+                    title={user.email ?? ''}
+                    className="cursor-pointer px-3.5 py-2 text-sm font-medium rounded-lg text-white bg-slate-900 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Sign out ({displayName(user)})
+                  </button>
+                ) : (
+                  <Link
+                    href="/login"
+                    className="px-4 py-2 text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Sign in
+                  </Link>
+                )}
+              </>
             )}
           </div>
 

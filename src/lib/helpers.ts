@@ -35,11 +35,100 @@ export function getGreetingForHour(hour: number): string {
   return 'Good evening';
 }
 
+const HONORIFIC_PREFIXES = new Set([
+  'dr',
+  'prof',
+  'mr',
+  'mrs',
+  'ms',
+  'mx',
+  'er',
+  'shri',
+  'smt',
+]);
+
+/** Extracts a friendly short display name without truncating on honorific titles like "Dr." or "Prof.". */
+export function extractFirstName(fullName?: string | null, fallback = 'Student'): string {
+  const tokens = (fullName ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (tokens.length === 0) return fallback;
+  const firstNormalized = tokens[0].replace(/\.+$/, '').toLowerCase();
+  if (HONORIFIC_PREFIXES.has(firstNormalized) && tokens.length >= 2) {
+    return `${tokens[0]} ${tokens[1]}`;
+  }
+  return tokens[0];
+}
+
+export const DEFAULT_WARD_PROFILE = {
+  name: 'Aarav Deshmukh',
+  college: 'PICT Pune',
+  branch: 'Computer Engineering',
+} as const;
+
+/** Canonical deterministic Maharashtra University PRN generator shared across Student & Guardian views. */
+export function computeStudentPrn(name: string, college: string, branch: string): string {
+  const seed = `${name.trim()}|${college.trim()}|${branch.trim()}`;
+  let hash = 72340000;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) % 99999999;
+  }
+  return `${String(Math.max(70000000, hash)).slice(0, 8)}M`;
+}
+
+/** Resolves the Linked Ward name, campus, branch, and PRN consistently across /guardian and /profile. */
+export function resolveLinkedWard(params: {
+  role: string;
+  guardianName?: string | null;
+  profileName?: string | null;
+  college?: string | null;
+  branch?: string | null;
+  metaWardName?: unknown;
+  metaWardPrn?: unknown;
+}): { name: string; college: string; branch: string; prn: string } {
+  const college = params.college?.trim() || DEFAULT_WARD_PROFILE.college;
+  const branch = params.branch?.trim() || DEFAULT_WARD_PROFILE.branch;
+
+  const isGuardianRole = params.role === 'guardian';
+  const guardianFull = (params.guardianName ?? '').trim().toLowerCase();
+  const rawExplicitWardName =
+    typeof params.metaWardName === 'string' && params.metaWardName.trim()
+      ? params.metaWardName.trim()
+      : null;
+  const explicitWardName =
+    rawExplicitWardName &&
+    !(isGuardianRole && guardianFull && rawExplicitWardName.toLowerCase() === guardianFull)
+      ? rawExplicitWardName
+      : null;
+
+  const candidateProfileName = (params.profileName ?? '').trim();
+
+  const wardName =
+    explicitWardName ??
+    (isGuardianRole
+      ? candidateProfileName &&
+        guardianFull &&
+        candidateProfileName.toLowerCase() !== guardianFull
+        ? candidateProfileName
+        : DEFAULT_WARD_PROFILE.name
+      : candidateProfileName || DEFAULT_WARD_PROFILE.name);
+
+  const canonicalPrn = computeStudentPrn(wardName, college, branch);
+  const rawMetaPrn =
+    typeof params.metaWardPrn === 'string' ? params.metaWardPrn.trim() : '';
+  // Honor explicit custom PRN entered by a user, while normalizing the legacy demo placeholder '2023CS0412'
+  // to the canonical student PRN so Student and Guardian portals always agree.
+  const prn = rawMetaPrn && rawMetaPrn !== '2023CS0412' ? rawMetaPrn : canonicalPrn;
+
+  return { name: wardName, college, branch, prn };
+}
+
 export function getInitials(name: string): string {
   const parts = name
     .trim()
     .split(/\s+/)
-    .filter(Boolean);
+    .filter((p) => !HONORIFIC_PREFIXES.has(p.replace(/\.+$/, '').toLowerCase()));
   if (parts.length === 0) return 'ST';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
