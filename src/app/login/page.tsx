@@ -79,7 +79,7 @@ export default function LoginPage() {
     },
     super_admin: {
       label: 'Platform Organization',
-      placeholder: 'e.g. CampusOS Governance Network',
+      placeholder: 'e.g. SmartNexus Governance Network',
       key: 'organization',
     },
   };
@@ -166,7 +166,7 @@ export default function LoginPage() {
           <GraduationCap className="w-7 h-7 text-white" />
         </div>
         <span className="text-2xl font-black tracking-tight text-slate-900">
-          Campus<span className="text-blue-600">OS</span>
+          Smart<span className="text-blue-600">Nexus</span>
         </span>
       </Link>
 

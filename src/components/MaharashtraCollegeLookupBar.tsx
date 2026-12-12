@@ -144,7 +144,7 @@ export default function MaharashtraCollegeLookupBar({
             <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
             <span>
               Added <strong>{addedCollege.name}</strong> ({addedCollege.district || addedCollege.city}
-              {addedCollege.dteCode ? ` · DTE ${addedCollege.dteCode}` : ''}) to your CampusOS directory.
+              {addedCollege.dteCode ? ` · DTE ${addedCollege.dteCode}` : ''}) to your SmartNexus directory.
             </span>
           </div>
           <div className="flex items-center gap-3">

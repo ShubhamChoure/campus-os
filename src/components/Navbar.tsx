@@ -84,7 +84,7 @@ export default function Navbar() {
           {/* Zone 1: Brand wordmark */}
           <Link href="/" className="flex items-center gap-2 whitespace-nowrap shrink-0 group">
             <GraduationCap className="h-7 w-7 text-blue-600 transition-transform group-hover:scale-105" />
-            <span className="font-bold text-lg tracking-tight text-slate-900">CampusOS</span>
+            <span className="font-bold text-lg tracking-tight text-slate-900">SmartNexus</span>
           </Link>
 
           {/* Zone 2: Clean role-aware single-line text nav links */}

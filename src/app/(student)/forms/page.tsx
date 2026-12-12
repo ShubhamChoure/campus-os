@@ -161,7 +161,7 @@ export default function DynamicFormsAndWorkflowsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'campusos-form-submissions.csv';
+    a.download = 'smartnexus-form-submissions.csv';
     a.click();
     URL.revokeObjectURL(url);
   };

@@ -27,10 +27,10 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'CampusOS — Smart College Discovery & Campus Platform',
+  title: 'SmartNexus — Smart College Discovery & Campus Platform',
   description: 'Discover, Verify, Engage, and Grow your college experience with AI-powered insights.',
   openGraph: {
-    title: 'CampusOS — Smart College Discovery & Campus Platform',
+    title: 'SmartNexus — Smart College Discovery & Campus Platform',
     description: 'Discover, Verify, Engage, and Grow your college experience with AI-powered insights.',
   },
 };

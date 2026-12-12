@@ -185,7 +185,7 @@ export function HomeFooterLinks() {
         <Link href="/voice" className="hover:text-slate-900">Campus Voice</Link>
       )}
       <a
-        href="/CampusOS-User-Guide-and-Flow-Diagram.pdf"
+        href="/SmartNexus-User-Guide-and-Flow-Diagram.pdf"
         target="_blank"
         rel="noopener noreferrer"
         className="text-blue-600 font-medium hover:text-blue-700"

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CampusOS — Conceptual &amp; Code Architecture Presentation</title>
+  <title>SmartNexus — Conceptual &amp; Code Architecture Presentation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -776,7 +776,7 @@
 <body>
   <!-- Strict 3-Zone Top Bar -->
   <header class="topbar">
-    <a href="#slide-1" class="brand" onclick="goToSlide(0); return false;">CampusOS Presentation</a>
+    <a href="#slide-1" class="brand" onclick="goToSlide(0); return false;">SmartNexus Presentation</a>
 
     <nav class="top-nav" aria-label="Presentation sections">
       <button type="button" data-jump="0" class="active" onclick="goToSlide(0)">Concept</button>
@@ -799,14 +799,14 @@
   <main class="deck-stage" id="deckStage">
 
     <!-- SLIDE 1: TITLE & CONCEPTUAL OVERVIEW -->
-    <section class="slide active" data-notes="Start strong: CampusOS solves the entire Maharashtra engineering student journey in one place — from MHT-CET college selection before admission, through daily academics and placements during college, up to parent visibility and college administration.">
+    <section class="slide active" data-notes="Start strong: SmartNexus solves the entire Maharashtra engineering student journey in one place — from MHT-CET college selection before admission, through daily academics and placements during college, up to parent visibility and college administration.">
       <div class="chapter-meta stagger">
         <span>01. Project Overview</span>
         <span class="sep">·</span>
         <span class="sub">Final Year Engineering Capstone Presentation</span>
       </div>
 
-      <h1 class="hero-title stagger">CampusOS: One Connected Platform for Maharashtra Engineering Colleges</h1>
+      <h1 class="hero-title stagger">SmartNexus: One Connected Platform for Maharashtra Engineering Colleges</h1>
       <p class="lead stagger">
         A full-stack web application that bridges the gap between <strong>pre-admission discovery</strong> (MHT-CET CAP counseling, real student reviews, fee calculators) and <strong>daily campus operations</strong> (attendance, CGPA, certificates, placements, parent tracking, and college administration).
       </p>
@@ -856,15 +856,15 @@
     </section>
 
     <!-- SLIDE 2: PROBLEM STATEMENT & SOLUTION -->
-    <section class="slide" data-notes="Examiners always ask: 'What real problem does your project solve and how is it different from Shiksha or existing college ERPs?' Emphasize that existing portals stop at admission OR only do clunky internal ERP — CampusOS unifies both with verified data and role-specific views.">
+    <section class="slide" data-notes="Examiners always ask: 'What real problem does your project solve and how is it different from Shiksha or existing college ERPs?' Emphasize that existing portals stop at admission OR only do clunky internal ERP — SmartNexus unifies both with verified data and role-specific views.">
       <div class="chapter-meta stagger">
         <span>02. Problem Statement &amp; Solution</span>
         <span class="sep">·</span>
-        <span class="sub">Why CampusOS Exists</span>
+        <span class="sub">Why SmartNexus Exists</span>
       </div>
       <h2 class="slide-title stagger">Solving Fragmentation Across Admission &amp; Campus Life</h2>
       <p class="lead stagger">
-        Today, students, parents, and faculty juggle disconnected PDFs, marketing brochures, WhatsApp groups, and outdated ERP portals. CampusOS unifies the full student lifecycle.
+        Today, students, parents, and faculty juggle disconnected PDFs, marketing brochures, WhatsApp groups, and outdated ERP portals. SmartNexus unifies the full student lifecycle.
       </p>
 
       <div class="grid-2 stagger">
@@ -879,7 +879,7 @@
         </div>
 
         <div class="panel">
-          <h3>How CampusOS Solves Them</h3>
+          <h3>How SmartNexus Solves Them</h3>
           <ul class="clean-list">
             <li><strong>Verified Reality Check &amp; ROI Calculator:</strong> Compares brochure claims vs. real student reviews and computes 4-year total cost &amp; fee recovery time with scholarship waivers.</li>
             <li><strong>Dedicated Maharashtra MHT-CET Engine:</strong> Strictly filters out JoSAA-only institutes and calculates Dream, Target, and Safe cutoffs by category (OPEN, OBC, EWS, SC, ST, TFWS).</li>
@@ -955,7 +955,7 @@
       </div>
 
       <div class="diagram-stage stagger">
-        <svg class="diagram-svg" viewBox="0 0 1080 300" role="img" aria-label="CampusOS full-stack data flow diagram">
+        <svg class="diagram-svg" viewBox="0 0 1080 300" role="img" aria-label="SmartNexus full-stack data flow diagram">
           <!-- Connection lines -->
           <path d="M 225 145 L 315 145" class="flow-line" />
           <path d="M 225 145 L 315 145" class="flow-pulse" />
@@ -1075,7 +1075,7 @@
 
         <div class="panel">
           <h3>Dual-Mode Session Flow (Guest Preview vs. Signed In)</h3>
-          <p>CampusOS supports instant classroom demos in Guest Preview AND full persistent accounts via Supabase Auth:</p>
+          <p>SmartNexus supports instant classroom demos in Guest Preview AND full persistent accounts via Supabase Auth:</p>
           <pre class="code-block"><span class="c-com">// 1. Login authenticates via Supabase &amp; resolves user role</span>
 <span class="c-key">const</span> { data } = <span class="c-key">await</span> supabase.auth.signInWithPassword({ email, password });
 <span class="c-key">const</span> role = resolveRoleFromUser(data.user);
@@ -1103,7 +1103,7 @@ router.replace(getRoleHomeRoute(role));
       </div>
       <h2 class="slide-title stagger">6 Layers of Guardrails Around the Gemini API</h2>
       <p class="lead stagger">
-        Click any stage below to see how CampusOS keeps Gemini fast, accurate, cost-safe, and strictly locked to Maharashtra engineering data.
+        Click any stage below to see how SmartNexus keeps Gemini fast, accurate, cost-safe, and strictly locked to Maharashtra engineering data.
       </p>
 
       <div class="pipeline-row stagger" id="pipeRow">
@@ -1416,7 +1416,7 @@ router.replace(getRoleHomeRoute(role));
 
         <div class="qa-item">
           <button type="button" class="qa-trigger" onclick="toggleQa(this)">
-            <span>10. What are the real-world future enhancements for CampusOS?</span>
+            <span>10. What are the real-world future enhancements for SmartNexus?</span>
             <span class="qa-icon">+</span>
           </button>
           <div class="qa-answer">
@@ -1698,9 +1698,9 @@ router.replace(getRoleHomeRoute(role));
         title: 'Layer 03 · Prompt & System-Instruction Domain Lock',
         desc: 'Prompts explicitly restrict Gemini to Maharashtra DTE CAP colleges, forbid JoSAA IIT/NIT/IIIT suggestions in MHT-CET matching, ground Smart Nexus AI with live directory JSON, and keep assistant identity consistent.',
         code: `<span class="c-com">// src/lib/ai.ts</span>
-systemInstruction: <span class="c-str">\`You are Smart Nexus AI for CampusOS across all 36 Maharashtra
+systemInstruction: <span class="c-str">\`You are Smart Nexus AI for SmartNexus across all 36 Maharashtra
 districts and 6 DTE regions. Do NOT recommend IITs, NITs, or IIITs for
-MHT-CET CAP. Ground answers in this CampusOS directory summary: \${context}\`</span>`
+MHT-CET CAP. Ground answers in this SmartNexus directory summary: \${context}\`</span>`
       },
       {
         title: 'Layer 04 · Strict Structured JSON Schema (Enums & Required Fields)',

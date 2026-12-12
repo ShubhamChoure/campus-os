@@ -101,7 +101,7 @@ export default function ProfilePage() {
 
   const exportSkillPassport = () => {
     const payload = {
-      schema: 'CampusOS-SkillPassport-v1',
+      schema: 'SmartNexus-SkillPassport-v1',
       prn: prnNumber,
       verificationHash: passportHash,
       student: { ...profile, name: activeName },
@@ -390,7 +390,7 @@ export default function ProfilePage() {
                     type="text"
                     value={draftBio}
                     onChange={(e) => setDraftBio(e.target.value)}
-                    placeholder="What are your goals on CampusOS?"
+                    placeholder="What are your goals on SmartNexus?"
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
@@ -459,7 +459,7 @@ export default function ProfilePage() {
                   <span className="font-mono text-white">{ops.certificates.length}</span> sealed credentials
                 </p>
                 <p className="text-xs font-mono text-slate-400">
-                  CampusOS Verification Seal: <span className="text-emerald-400">{passportHash}</span>
+                  SmartNexus Verification Seal: <span className="text-emerald-400">{passportHash}</span>
                 </p>
                 <div className="pt-2 flex flex-wrap gap-2">
                   <button

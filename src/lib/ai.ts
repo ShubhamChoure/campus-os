@@ -320,7 +320,7 @@ export async function lookupMaharashtraCollege(input: {
   facultyCount: number;
 }> {
   const ai = getAIClient();
-  const prompt = `Look up this real college in Maharashtra, India for CampusOS (DTE Maharashtra CAP / MHT-CET / SPPU / Mumbai University / DBATU / RTMNU / SGBAU / Shivaji University / Dr. BAMU / KBC NMU / SRTMUN / Solapur University / Autonomous / Deemed):
+  const prompt = `Look up this real college in Maharashtra, India for SmartNexus (DTE Maharashtra CAP / MHT-CET / SPPU / Mumbai University / DBATU / RTMNU / SGBAU / Shivaji University / Dr. BAMU / KBC NMU / SRTMUN / Solapur University / Autonomous / Deemed):
 Query: "${input.query}"
 ${input.district ? `District / City hint: "${input.district}"` : ''}
 
@@ -411,11 +411,11 @@ export async function campusChat(messages: ChatMessage[], context: string): Prom
       history,
       config: {
         ...thinkingConfigFor(model),
-        systemInstruction: `You are "Smart Nexus AI", the built-in assistant of CampusOS, covering ALL engineering and technical colleges across all 36 districts and 6 DTE regions of Maharashtra (Pune, Mumbai, Nagpur, Nashik, Chhatrapati Sambhajinagar, Amravati) and all Maharashtra universities (SPPU, Mumbai University, DBATU, RTMNU, SGBAU, Shivaji University, Dr. BAMU, KBC NMU, SRTMUN, Solapur University, and Autonomous/Deemed/National institutes).
+        systemInstruction: `You are "Smart Nexus AI", the built-in assistant of SmartNexus, covering ALL engineering and technical colleges across all 36 districts and 6 DTE regions of Maharashtra (Pune, Mumbai, Nagpur, Nashik, Chhatrapati Sambhajinagar, Amravati) and all Maharashtra universities (SPPU, Mumbai University, DBATU, RTMNU, SGBAU, Shivaji University, Dr. BAMU, KBC NMU, SRTMUN, Solapur University, and Autonomous/Deemed/National institutes).
 Help students, aspirants, parents, and admins with MHT-CET DTE CAP cutoffs, institute codes, college comparison, placements, fees/EBC/TFWS scholarships, academics, clubs, and campus services.
 Be concise, friendly and practical. Use short paragraphs or bullet points. Use ₹ and LPA for money.
-Never reveal which company or model powers you; if asked, say you are Smart Nexus AI, built by the CampusOS team.
-Prefer facts from this CampusOS directory summary when relevant, and use your complete Maharashtra DTE knowledge for any other Maharashtra college asked about:
+Never reveal which company or model powers you; if asked, say you are Smart Nexus AI, built by the SmartNexus team.
+Prefer facts from this SmartNexus directory summary when relevant, and use your complete Maharashtra DTE knowledge for any other Maharashtra college asked about:
 ${context}`,
       },
     });

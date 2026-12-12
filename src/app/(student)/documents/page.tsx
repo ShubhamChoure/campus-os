@@ -230,7 +230,7 @@ function DocumentsAndFeesContent() {
                   <h2 className="text-base font-bold text-slate-900">Cryptographic Credential Verifier</h2>
                 </div>
                 <p className="text-xs text-slate-600 mb-3">
-                  Enter any CampusOS verification hash (W3C/DigiLocker-aligned seal) to validate institutional authenticity.
+                  Enter any SmartNexus verification hash (W3C/DigiLocker-aligned seal) to validate institutional authenticity.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
@@ -282,7 +282,7 @@ function DocumentsAndFeesContent() {
                         <span className="font-mono text-xs font-semibold">{verifyInput.trim().toUpperCase()}</span>
                       </div>
                     ) : (
-                      <p className="font-medium">No matching record found in CampusOS verification ledger.</p>
+                      <p className="font-medium">No matching record found in SmartNexus verification ledger.</p>
                     )}
                   </div>
                 )}
@@ -334,7 +334,7 @@ function DocumentsAndFeesContent() {
                           type="button"
                           onClick={() =>
                             downloadJson(`${cert.id}-credential.json`, {
-                              schema: 'CampusOS-VerifiableCredential-v1',
+                              schema: 'SmartNexus-VerifiableCredential-v1',
                               student: workspace.profile.name,
                               institution: workspace.profile.college,
                               ...cert,

@@ -307,11 +307,11 @@ export const DEFAULT_CAMPUS_OPS: CampusOpsState = {
     },
   ],
   projectMeta: {
-    title: 'CampusOS: Unified AI College Discovery & Campus Operations Platform',
+    title: 'SmartNexus: Unified AI College Discovery & Campus Operations Platform',
     domain: 'Full-Stack Web Engineering & Applied AI',
     guide: 'Dr. P. R. Deshpande (Dept. of Computer Engineering)',
     team: 'Aarav Deshmukh, Riya Kulkarni, Siddharth Kale, Tanvi More',
-    repoUrl: 'github.com/campusos-capstone/platform',
+    repoUrl: 'github.com/smartnexus-capstone/platform',
   },
   milestones: [
     { id: 'ms-1', phase: '01. Problem Statement & Synopsis Approval', dueDate: '2026-08-20', status: 'Completed', deliverable: 'Signed Synopsis & Guide Allocation' },
@@ -332,7 +332,7 @@ export const DEFAULT_CAMPUS_OPS: CampusOpsState = {
     },
     {
       id: 'int-2',
-      company: 'CampusOS Open Innovation Lab',
+      company: 'SmartNexus Open Innovation Lab',
       role: 'Full-Stack Capstone Researcher',
       mentor: 'Dr. P. R. Deshpande',
       duration: 'Aug 2026 – Present',
@@ -451,7 +451,7 @@ export const DEFAULT_CAMPUS_OPS: CampusOpsState = {
       id: 'wf-3',
       module: 'Project',
       title: 'Capstone Mid-Sem Architecture Review Sign-Off',
-      requester: 'Group #14 (CampusOS)',
+      requester: 'Group #14 (SmartNexus)',
       department: 'Computer Engineering',
       submittedAt: '2026-11-29',
       status: 'Approved',
@@ -814,7 +814,7 @@ export function getInstitutionFeatureFlags(
   const tenant = matched ?? ops.institutions[0];
   if (!tenant) {
     return {
-      institutionName: collegeNameOrId || 'CampusOS Institution',
+      institutionName: collegeNameOrId || 'SmartNexus Institution',
       verified: true,
       smartQrEnabled: true,
       aiAssistantEnabled: true,

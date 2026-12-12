@@ -173,7 +173,7 @@ export default function AdminAndPlatformPage() {
       [l.id, l.timestamp, l.actor, l.module, l.action].map(sanitizeCsvCell)
     );
     downloadFile(
-      'campusos-audit-report.csv',
+      'smartnexus-audit-report.csv',
       [header.join(','), ...rows.map((r) => r.join(','))].join('\n'),
       'text/csv'
     );
@@ -181,7 +181,7 @@ export default function AdminAndPlatformPage() {
 
   const handleExportPlatformJson = () => {
     downloadFile(
-      'campusos-platform-snapshot.json',
+      'smartnexus-platform-snapshot.json',
       JSON.stringify(
         {
           exportedAt: new Date().toISOString(),
@@ -651,7 +651,7 @@ export default function AdminAndPlatformPage() {
                 <div>
                   <h2 className="text-base font-bold">All 9 Future-Scope Domains Integrated Live</h2>
                   <p className="text-xs text-slate-300 mt-0.5">
-                    Every Part B advanced capability is available as an interactive module inside CampusOS.
+                    Every Part B advanced capability is available as an interactive module inside SmartNexus.
                   </p>
                 </div>
               </div>

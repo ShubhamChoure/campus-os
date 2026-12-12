@@ -115,7 +115,7 @@ export default function CapPredictorPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `campusos-cap-option-form-${category.toLowerCase()}.csv`;
+    link.download = `smartnexus-cap-option-form-${category.toLowerCase()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };

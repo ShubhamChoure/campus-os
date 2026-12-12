@@ -5,13 +5,13 @@ import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
 const root = process.cwd();
-const pdfPath = resolve(root, 'public/CampusOS-User-Guide-and-Flow-Diagram.pdf');
+const pdfPath = resolve(root, 'public/SmartNexus-User-Guide-and-Flow-Diagram.pdf');
 
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>CampusOS — User Guide &amp; System Flow Diagrams</title>
+<title>SmartNexus — User Guide &amp; System Flow Diagrams</title>
 <style>
   @page {
     size: A4 portrait;
@@ -344,8 +344,8 @@ const html = `<!DOCTYPE html>
 <!-- ==================== PAGE 1 ==================== -->
 <section class="page">
   <div class="cover-banner">
-    <div class="eyebrow">STATEWIDE MAHARASHTRA EDITION · CAMPUSOS PLATFORM DOCUMENTATION</div>
-    <h1>CampusOS — User Guide &amp; System Flow Diagrams</h1>
+    <div class="eyebrow">STATEWIDE MAHARASHTRA EDITION · SMARTNEXUS PLATFORM DOCUMENTATION</div>
+    <h1>SmartNexus — User Guide &amp; System Flow Diagrams</h1>
     <p class="lead">Complete architectural blueprint, 5-persona role guide, end-to-end operational flow diagrams, security controls, and step-by-step usage manual for Maharashtra engineering admissions, student campus ERP, guardian oversight, and multi-campus governance.</p>
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -369,8 +369,8 @@ const html = `<!DOCTYPE html>
 
   <div class="card">
     <div class="card-kicker">Executive Summary</div>
-    <h3>What CampusOS Does</h3>
-    <p><strong>CampusOS</strong> unifies the entire Maharashtra engineering lifecycle into one role-aware platform covering <strong>118 pre-loaded colleges across all 6 DTE regions, 36 districts, and 11+ state universities</strong>—plus on-demand lookup for any additional DTE institute code. MHT-CET aspirants use category-adjusted CAP cutoffs (automatically excluding JoSAA-only IIT/NIT/IIIT campuses from MHT-CET predictions), 4-year TCO ROI modeling, and AI recommendations to finalize their Option Form. Enrolled students manage SPPU SGPA/CGPA (with a safe What-If Simulator), geofenced Smart QR attendance, CGPA-gated placement drives, SHA-256 certificates, auto-clearing No-Dues/MahaDBT fee ledgers, marketplace/hackathon squads, live IoT library seats, and private wellness logs. Parents monitor real-time attendance, fees, and safety alerts, while College Admins and Super Admins govern approvals, forms, circulars, and live multi-tenant feature flags.</p>
+    <h3>What SmartNexus Does</h3>
+    <p><strong>SmartNexus</strong> unifies the entire Maharashtra engineering lifecycle into one role-aware platform covering <strong>118 pre-loaded colleges across all 6 DTE regions, 36 districts, and 11+ state universities</strong>—plus on-demand lookup for any additional DTE institute code. MHT-CET aspirants use category-adjusted CAP cutoffs (automatically excluding JoSAA-only IIT/NIT/IIIT campuses from MHT-CET predictions), 4-year TCO ROI modeling, and AI recommendations to finalize their Option Form. Enrolled students manage SPPU SGPA/CGPA (with a safe What-If Simulator), geofenced Smart QR attendance, CGPA-gated placement drives, SHA-256 certificates, auto-clearing No-Dues/MahaDBT fee ledgers, marketplace/hackathon squads, live IoT library seats, and private wellness logs. Parents monitor real-time attendance, fees, and safety alerts, while College Admins and Super Admins govern approvals, forms, circulars, and live multi-tenant feature flags.</p>
   </div>
 
   <div class="diagram-box">
@@ -474,7 +474,7 @@ const html = `<!DOCTYPE html>
   </div>
 
   <div class="page-footer">
-    <span>CampusOS — Official User Guide &amp; System Flow Diagrams</span>
+    <span>SmartNexus — Official User Guide &amp; System Flow Diagrams</span>
     <span>Page 1 of 6</span>
   </div>
 </section>
@@ -482,10 +482,10 @@ const html = `<!DOCTYPE html>
 <!-- ==================== PAGE 2 ==================== -->
 <section class="page">
   <div class="page-header">
-    <h2>Who Uses CampusOS? — 5 User Personas &amp; Journey Flow</h2>
+    <h2>Who Uses SmartNexus? — 5 User Personas &amp; Journey Flow</h2>
     <span class="sec-tag">SECTION 02 · PERSONAS &amp; FLOW</span>
   </div>
-  <p style="font-size:8.6pt;color:#475569;margin-bottom:9px;">CampusOS serves <strong>five distinct user personas</strong> across the full Maharashtra engineering lifecycle. During sign-up at <code>/login</code>, each user picks their role and completes role-specific onboarding fields (CET Percentile, College &amp; Branch, Ward PRN, or Institution &amp; Department).</p>
+  <p style="font-size:8.6pt;color:#475569;margin-bottom:9px;">SmartNexus serves <strong>five distinct user personas</strong> across the full Maharashtra engineering lifecycle. During sign-up at <code>/login</code>, each user picks their role and completes role-specific onboarding fields (CET Percentile, College &amp; Branch, Ward PRN, or Institution &amp; Department).</p>
 
   <div class="five-col">
     <div class="persona-card">
@@ -679,7 +679,7 @@ const html = `<!DOCTYPE html>
   </div>
 
   <div class="page-footer">
-    <span>CampusOS — Official User Guide &amp; System Flow Diagrams</span>
+    <span>SmartNexus — Official User Guide &amp; System Flow Diagrams</span>
     <span>Page 2 of 6</span>
   </div>
 </section>
@@ -719,7 +719,7 @@ const html = `<!DOCTYPE html>
   </div>
 
   <div class="page-footer">
-    <span>CampusOS — Official User Guide &amp; System Flow Diagrams</span>
+    <span>SmartNexus — Official User Guide &amp; System Flow Diagrams</span>
     <span>Page 3 of 6</span>
   </div>
 </section>
@@ -830,7 +830,7 @@ const html = `<!DOCTYPE html>
   </div>
 
   <div class="page-footer">
-    <span>CampusOS — Official User Guide &amp; System Flow Diagrams</span>
+    <span>SmartNexus — Official User Guide &amp; System Flow Diagrams</span>
     <span>Page 4 of 6</span>
   </div>
 </section>
@@ -970,7 +970,7 @@ const html = `<!DOCTYPE html>
   </div>
 
   <div class="page-footer">
-    <span>CampusOS — Official User Guide &amp; System Flow Diagrams</span>
+    <span>SmartNexus — Official User Guide &amp; System Flow Diagrams</span>
     <span>Page 5 of 6</span>
   </div>
 </section>
@@ -1096,7 +1096,7 @@ const html = `<!DOCTYPE html>
   </div>
 
   <div class="page-footer">
-    <span>CampusOS — Official User Guide &amp; System Flow Diagrams · Verified Statewide Build</span>
+    <span>SmartNexus — Official User Guide &amp; System Flow Diagrams · Verified Statewide Build</span>
     <span>Page 6 of 6</span>
   </div>
 </section>

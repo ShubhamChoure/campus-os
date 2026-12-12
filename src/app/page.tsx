@@ -67,7 +67,7 @@ export default function Home() {
 
       <footer className="bg-white border-t border-slate-200 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-          <p className="font-medium text-slate-700">CampusOS — College Discovery &amp; Campus Workspace</p>
+          <p className="font-medium text-slate-700">SmartNexus — College Discovery &amp; Campus Workspace</p>
           <HomeFooterLinks />
         </div>
       </footer>

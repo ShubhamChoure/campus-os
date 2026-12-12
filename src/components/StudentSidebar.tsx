@@ -133,7 +133,7 @@ export default function StudentSidebar() {
 
         <div className="px-4 py-3 border-t border-slate-800">
           <a
-            href="/CampusOS-User-Guide-and-Flow-Diagram.pdf"
+            href="/SmartNexus-User-Guide-and-Flow-Diagram.pdf"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"

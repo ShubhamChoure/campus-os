@@ -742,7 +742,7 @@ function DiscoverPageContent() {
                   No pre-indexed colleges matched &ldquo;{catalogSearch || districtFilter}&rdquo;.
                 </p>
                 <p className="text-sm text-slate-500 mt-1">
-                  Use the instant Maharashtra lookup below to add it directly to CampusOS, or reset filters.
+                  Use the instant Maharashtra lookup below to add it directly to SmartNexus, or reset filters.
                 </p>
                 <button
                   type="button"

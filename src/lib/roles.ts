@@ -343,7 +343,7 @@ export function checkRouteAccess(role: UserRole, pathname: string): {
 } {
   const match = ROUTE_ALLOWED_ROLES.find((rule) => pathname.startsWith(rule.prefix));
   if (!match) {
-    return { allowed: true, allowedRoles: ALL_ROLES, sectionTitle: 'CampusOS' };
+    return { allowed: true, allowedRoles: ALL_ROLES, sectionTitle: 'SmartNexus' };
   }
   return {
     allowed: match.roles.includes(role),

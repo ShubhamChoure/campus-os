@@ -47,7 +47,7 @@ export default function RoleGuard({ children }: { children: React.ReactNode }) {
           </p>
           <h1 className="text-2xl font-bold text-slate-900 mt-1">{access.sectionTitle}</h1>
           <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-            You are currently viewing CampusOS as{' '}
+            You are currently viewing SmartNexus as{' '}
             <span className="font-semibold text-slate-900">{currentMeta.label}</span>. This
             workspace is reserved for{' '}
             <span className="font-semibold text-slate-900">

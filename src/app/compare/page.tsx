@@ -128,7 +128,7 @@ function CompareContent() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `campusos-comparison-${selectedColleges.map((c) => c.id).join('-vs-')}.csv`;
+    a.download = `smartnexus-comparison-${selectedColleges.map((c) => c.id).join('-vs-')}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
